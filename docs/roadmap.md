@@ -226,9 +226,9 @@ Daily log template
 
 ### Day 08 — Connect D1
 
-- [ ] Create separate local and hosted D1 databases with Wrangler. Bind DB to the Worker and configure Drizzle.
-- [ ] Run a simple query locally and remotely without exposing database details.
-- [ ] Push after verification. Suggested commit `feat: connect the API to D1`
+- [x] Create separate local and hosted D1 databases with Wrangler. Bind DB to the Worker and configure Drizzle.
+- [x] Run a simple query locally and remotely without exposing database details.
+- [x] Push after verification. Suggested commit `feat: connect the API to D1`
 
 ### Day 09 — Create migrations
 

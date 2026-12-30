@@ -34,3 +34,11 @@ Run `npm.cmd run preview` to build and serve the site locally with Wrangler. Che
 In Workers Builds, grant access only to `habib-web-dev1/flowguard`. Use Worker name `flowguard`, repository root, production branch `main`, Node.js 24, build command `npm run lint && npm run build` and deploy command `npm run deploy`. Keep non-production branch builds off. The root Wrangler configuration serves Vite assets and routes API requests to Hono.
 
 After a production build, verify the deployed commit, load the workers.dev homepage and confirm that `/api/health` returns HTTP 200 with `{"status":"ok"}`.
+
+## D1 readiness
+
+The Worker uses the `DB` binding through Drizzle in `packages/database`. Wrangler provisions the hosted database on deployment and stores local data separately under ignored `.wrangler/state`.
+
+Run `npm.cmd run preview` and open `/api/ready` on the printed local URL. The Vite-only development server has no D1 binding. For a direct local check, run `npx.cmd wrangler d1 execute DB --local --command "SELECT 1 AS ready"`.
+
+The [production readiness check](https://flowguard.md-ahsan-habib.workers.dev/api/ready) performs a read-only query. It returns HTTP 200 when successful or 503 when unavailable. The separate `/api/health` route checks the Worker without querying D1.

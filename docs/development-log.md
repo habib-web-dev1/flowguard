@@ -48,3 +48,10 @@
 - Connected habib-web-dev1/flowguard to Cloudflare Workers Builds on main with Node 24 and preview builds off. Verified the rendered [homepage](https://flowguard.md-ahsan-habib.workers.dev/), JS, CSS and [health endpoint](https://flowguard.md-ahsan-habib.workers.dev/api/health).
 - Next task is Day 08 D1 setup.
 - Commit `ci: deploy the landing page and health endpoint`
+
+### 2026-12-30 — Day 08
+- Bound DB through Wrangler with separate local state and hosted D1 provisioned by Workers Builds. Added Drizzle in packages/database.
+- Passed lint, type checking, both builds and deployment dry run. Verified SELECT 1 locally and through the live readiness route. Production readiness and health returned 200 with status ok.
+- Verified generic 503 responses with absent and failing bindings. No tables or migrations were created.
+- Next task is Day 09 migrations.
+- Commit [52bd108](https://github.com/habib-web-dev1/flowguard/commit/52bd108) `feat: connect the API to D1`

@@ -42,9 +42,9 @@
 - Next task is Day 07 deployment.
 - Commit `fix: improve mobile navigation and theme persistence`
 
-### 2026-12-30 — Day 07 (in progress)
+### 2026-12-30 — Day 07
 - Configured one Worker for Vite assets and the Hono API. Added local preview and deployment scripts.
 - Passed lint, type checking, both builds and a deployment dry run. Local Wrangler served the homepage, JavaScript, CSS, design system and health JSON. Unknown API routes returned 404.
-- Wrangler has no authenticated account. Workers Builds connection and public verification remain pending.
-- Next task is to connect main and verify the production URL and health response.
+- Connected habib-web-dev1/flowguard to Cloudflare Workers Builds on main with Node 24 and preview builds off. Verified the rendered [homepage](https://flowguard.md-ahsan-habib.workers.dev/), JS, CSS and [health endpoint](https://flowguard.md-ahsan-habib.workers.dev/api/health).
+- Next task is Day 08 D1 setup.
 - Commit `ci: deploy the landing page and health endpoint`

@@ -1,5 +1,7 @@
 # FlowGuard
 
+[Live demo](https://flowguard.md-ahsan-habib.workers.dev/) · [API health](https://flowguard.md-ahsan-habib.workers.dev/api/health)
+
 FlowGuard will detect missing steps in business workflows. The first demo follows order `demo-101` from payment to confirmation.
 
 When `payment.success` arrives, the store has five minutes to send `order.confirmed` for the same project and order. If confirmation is missing, the next scheduled scan opens one incident and alerts the owner. A late confirmation stays visible when the operator resolves the incident.

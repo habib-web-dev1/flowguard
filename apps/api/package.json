@@ -6,6 +6,7 @@
     "build": "esbuild src/index.ts --bundle --format=esm --platform=browser --outfile=dist/index.js"
   },
   "dependencies": {
+    "@flowguard/database": "0.0.0",
     "@flowguard/shared": "0.0.0",
     "hono": "^4.10.0"
   },

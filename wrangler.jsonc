@@ -5,7 +5,7 @@
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
   "d1_databases": [
-    { "binding": "DB", "database_name": "flowguard-db" }
+    { "binding": "DB", "database_name": "flowguard-db", "migrations_dir": "packages/database/migrations" }
   ],
   "assets": {
     "directory": "./apps/web/dist",

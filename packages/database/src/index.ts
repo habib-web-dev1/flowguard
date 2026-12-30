@@ -1,3 +1,4 @@
+import * as schema from './schema'
 import type { D1Database } from '@cloudflare/workers-types'
 import { sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
@@ -5,7 +6,7 @@ import { drizzle } from 'drizzle-orm/d1'
 export type DatabaseBindings = { DB: D1Database }
 
 export function connectDatabase(binding: D1Database) {
-  return drizzle(binding)
+  return drizzle(binding, { schema })
 }
 
 export async function isDatabaseReady(binding: D1Database) {

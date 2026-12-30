@@ -34,3 +34,10 @@
 - The SDK call is illustrative. No live events are sent.
 - Next task is Day 06 responsive layout work.
 - Commit `docs: illustrate the checkout monitoring workflow`
+
+### 2026-12-30 — Day 06
+- Added a native mobile navigation popover and stored the selected theme locally. Smooth scrolling and color transitions run only when reduced motion is off.
+- Verified lint, TypeScript, both builds and Chrome at 360px and 1280px. Checked all header destinations, menu dismissal with Escape, focus return, horizontal overflow and both motion settings.
+- Light and dark choices survived reloads with either system theme. If storage is blocked, changes apply to the current page only.
+- Next task is Day 07 deployment.
+- Commit `fix: improve mobile navigation and theme persistence`

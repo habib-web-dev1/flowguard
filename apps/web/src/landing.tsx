@@ -1,7 +1,7 @@
 import { Integration } from './integration'
 import {
   Activity, ArrowDown, BellRing, Check, CircleAlert, Clock3, CreditCard,
-  Moon, PackageCheck, ShieldCheck, Sun,
+  Menu, Moon, PackageCheck, ShieldCheck, Sun,
 } from 'lucide-react'
 import { Button } from './components/ui/button'
 import { Card } from './components/ui/card'
@@ -75,22 +75,43 @@ function Timeline() {
   )
 }
 
+function NavigationLinks() {
+  return (
+    <>
+      <a href="#overview" className="hover:text-primary">Overview</a>
+      <a href="#timeline" className="hover:text-primary">Timeline</a>
+      <a href="#integration" className="hover:text-primary">Integration</a>
+    </>
+  )
+}
+
 export function Landing({ dark, toggle }: { dark: boolean, toggle: () => void }) {
   return (
-    <div id="overview" className="mx-auto max-w-6xl px-5 sm:px-10">
+    <div id="overview" tabIndex={-1} className="mx-auto max-w-6xl px-5 sm:px-10">
       <header className="flex items-center gap-4 border-b py-4 sm:gap-8">
         <a href="#overview" className="mr-auto flex items-center gap-2 text-xl font-bold tracking-tight">
           <ShieldCheck className="text-primary" size={30} />FlowGuard
         </a>
-        <nav className="flex gap-7 text-sm font-medium">
-          <a href="#overview" className="hidden hover:text-primary sm:block">Overview</a>
-          <a href="#timeline" className="hover:text-primary">Timeline</a>
-          <a href="#integration" className="hidden hover:text-primary sm:block">Integration</a>
+        <nav aria-label="Main" className="hidden gap-7 text-sm font-medium sm:flex">
+          <NavigationLinks />
         </nav>
         <Button size="icon" variant="outline" aria-label="Dark mode" aria-pressed={dark}
           onClick={toggle} className="border-border bg-transparent">
           {dark ? <Sun size={19} /> : <Moon size={19} />}
         </Button>
+        <Button size="icon" variant="outline" aria-label="Navigation menu"
+          popoverTarget="mobile-nav" className="border-border bg-transparent sm:hidden">
+          <Menu size={20} />
+        </Button>
+        <nav id="mobile-nav" aria-label="Mobile" popover="auto"
+          className="fixed inset-auto top-17 right-5 m-0 w-56 rounded-xl border bg-card p-2 text-foreground shadow-lg sm:hidden"
+          onClick={(event) => {
+            if (event.target instanceof HTMLAnchorElement) event.currentTarget.hidePopover()
+          }}>
+          <div className="flex flex-col text-sm font-medium [&_a]:rounded-md [&_a]:px-4 [&_a]:py-3.5 [&_a:hover]:bg-muted">
+            <NavigationLinks />
+          </div>
+        </nav>
       </header>
       <main>
         <section className="grid items-center gap-8 py-14 lg:grid-cols-2 lg:py-24">

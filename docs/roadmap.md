@@ -211,9 +211,9 @@ Daily log template
 
 ### Day 06 — Polish responsive layouts
 
-- [ ] Add mobile navigation, saved theme preferences and reduced motion support.
-- [ ] Test at 360px and 1280px and reload to verify preferences.
-- [ ] Push after verification. Suggested commit `fix: improve mobile navigation and theme persistence`
+- [x] Add mobile navigation, saved theme preferences and reduced motion support.
+- [x] Test at 360px and 1280px and reload to verify preferences.
+- [x] Push after verification. Suggested commit `fix: improve mobile navigation and theme persistence`
 
 ### Day 07 — Deploy a first version
 

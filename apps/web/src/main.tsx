@@ -108,10 +108,21 @@ function DesignSystem({ dark, toggle }: { dark: boolean, toggle: () => void }) {
 }
 
 function App() {
-  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
-  useEffect(() => { document.documentElement.classList.toggle('dark', dark) }, [dark])
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+
+  function toggle() {
+    const next = !dark
+    setDark(next)
+    document.documentElement.classList.toggle('dark', next)
+    try {
+      localStorage.setItem('flowguard.theme', next ? 'dark' : 'light')
+    } catch {
+      // The toggle still works for this page when storage is unavailable.
+    }
+  }
+
   const Page = location.pathname === '/design-system' ? DesignSystem : Landing
-  return <Page dark={dark} toggle={() => setDark(!dark)} />
+  return <Page dark={dark} toggle={toggle} />
 }
 
 createRoot(document.getElementById('root')!).render(<App />)

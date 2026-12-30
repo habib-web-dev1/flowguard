@@ -4,9 +4,20 @@ FlowGuard will detect missing steps in business workflows. The first demo follow
 
 When `payment.success` arrives, the store has five minutes to send `order.confirmed` for the same project and order. If confirmation is missing, the next scheduled scan opens one incident and alerts the owner. A late confirmation stays visible when the operator resolves the incident.
 
-## Project status
+## Local development
 
-Day 1 establishes the repository. There is no runnable application or dependency installation yet.
+Use Node.js 24 LTS or newer and npm. From the repository root in PowerShell, run
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open the URL printed by Vite. The React page displays **API connected** when the local Hono route at `/api/health` responds with `{"status":"ok"}`. No secrets or Cloudflare account are needed for this check.
+
+Run `npm.cmd run lint` and `npm.cmd run build` before committing. The build runs `npm.cmd run typecheck` and produces `apps/web/dist` and `apps/api/dist/index.js`. Both workspaces use types from `packages/shared`.
+
+## Project documents
 
 - [Development roadmap](docs/roadmap.md)
 - [Development log](docs/development-log.md)

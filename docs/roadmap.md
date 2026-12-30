@@ -187,9 +187,9 @@ Daily log template
 
 ### Day 02 — Configure the workspace
 
-- [ ] Set up npm workspaces, React with Vite, TypeScript, Hono, linting and shared types. Commit the lockfile.
-- [ ] Run a clean npm ci and build.
-- [ ] Push after verification. Suggested commit `chore: configure TypeScript workspaces`
+- [x] Set up npm workspaces, React with Vite, TypeScript, Hono, linting and shared types. Commit the lockfile.
+- [x] Run a clean npm ci and build.
+- [x] Push after verification. Suggested commit `chore: configure TypeScript workspaces`
 
 ### Day 03 — Build the design system
 

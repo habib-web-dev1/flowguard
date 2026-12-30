@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --background: #f5f7fa;
+  --foreground: #162337;
+  --card: #ffffff;
+  --muted: #e9eef4;
+  --muted-foreground: #48596d;
+  --primary: #006c60;
+  --primary-hover: #00564d;
+  --primary-foreground: #ffffff;
+  --border: #d9e0e9;
+  --input: #758297;
+  --ring: #254bd4;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0d1420;
+  --foreground: #eef4fc;
+  --card: #162131;
+  --muted: #233248;
+  --muted-foreground: #bbc9da;
+  --primary: #58e1c4;
+  --primary-hover: #88f2da;
+  --primary-foreground: #092922;
+  --border: #33445b;
+  --input: #8799b2;
+  --ring: #9ebaff;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --spacing: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-xl: 1rem;
+  --text-title: clamp(2rem, 5vw, 2.75rem);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background font-sans text-foreground; }
+  h1 { @apply text-title leading-tight font-bold tracking-tight; }
+  h2 { @apply text-lg font-semibold tracking-tight; }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+}

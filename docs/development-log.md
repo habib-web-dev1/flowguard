@@ -13,3 +13,10 @@
 - Updated the local Hono adapter to resolve the audit finding. npm reported zero vulnerabilities.
 - Next task is Day 03 design system work, which remains pending.
 - Commit `chore: configure TypeScript workspaces`
+
+### 2026-12-30 — Day 03
+- Added Tailwind, manual shadcn/ui configuration, Inter Variable, spacing and color tokens, and reusable Button, Card and Input components.
+- Verified ESLint, TypeScript, both builds and Chrome at 320px and 1280px in light and dark modes. Tab reached all controls with 3px outlines. Space switched themes and Enter activated Preview and Reset.
+- Minimum tested contrast was 5.43:1 for text and 3.62:1 for input borders and focus against surrounding surfaces. The form only changes local preview state.
+- Next task is the Day 04 landing page.
+- Commit `feat: add accessible design primitives`

@@ -193,9 +193,9 @@ Daily log template
 
 ### Day 03 — Build the design system
 
-- [ ] Set up Tailwind, shadcn/ui, typography, spacing and theme tokens. Create reusable buttons, cards and inputs.
-- [ ] Check contrast and keyboard focus in both themes.
-- [ ] Push after verification. Suggested commit `feat: add accessible design primitives`
+- [x] Set up Tailwind, shadcn/ui, typography, spacing and theme tokens. Create reusable buttons, cards and inputs.
+- [x] Check contrast and keyboard focus in both themes.
+- [x] Push after verification. Suggested commit `feat: add accessible design primitives`
 
 ### Day 04 — Build the landing page
 

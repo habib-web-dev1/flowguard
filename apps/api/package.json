@@ -3,11 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --format=esm --platform=browser --outfile=dist/index.js"
+    "build": "esbuild src/index.ts --bundle --format=esm --platform=neutral --packages=external --outfile=dist/index.js"
   },
   "dependencies": {
     "@flowguard/database": "0.0.0",
     "@flowguard/shared": "0.0.0",
+    "better-auth": "^1.7.32",
     "hono": "^4.10.0"
   },
   "devDependencies": {

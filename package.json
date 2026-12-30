@@ -16,7 +16,10 @@
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:backup": "wrangler d1 time-travel info DB",
     "db:remote": "npm run db:backup && wrangler d1 migrations apply DB --remote",
-    "test": "node --test packages/database/schema.test.mjs"
+    "test": "node --test packages/database/schema.test.mjs",
+    "auth:local": "node apps/api/setup-local.mjs",
+    "test:auth": "node --test apps/api/auth.test.mjs",
+    "predeploy": "node apps/api/bootstrap-secret.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -5,11 +5,25 @@
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
   "d1_databases": [
-    { "binding": "DB", "database_name": "flowguard-db", "migrations_dir": "packages/database/migrations" }
+    {
+      "binding": "DB",
+      "database_name": "flowguard-db",
+      "migrations_dir": "packages/database/migrations"
+    }
   ],
   "assets": {
     "directory": "./apps/web/dist",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api", "/api/*"]
+    "run_worker_first": [
+      "/api",
+      "/api/*"
+    ]
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "BETTER_AUTH_URL": "https://flowguard.md-ahsan-habib.workers.dev",
+    "DEMO_CODE_HASH": "f49567c157aeffa5ad7e1862b25bd3c45a7037541cbf42cd03955d28873c30d9"
   }
 }

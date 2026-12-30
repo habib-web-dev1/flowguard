@@ -81,6 +81,7 @@ function NavigationLinks() {
       <a href="#overview" className="hover:text-primary">Overview</a>
       <a href="#timeline" className="hover:text-primary">Timeline</a>
       <a href="#integration" className="hover:text-primary">Integration</a>
+      <a href="/account" className="font-semibold text-primary">Sign in</a>
     </>
   )
 }
@@ -92,7 +93,7 @@ export function Landing({ dark, toggle }: { dark: boolean, toggle: () => void })
         <a href="#overview" className="mr-auto flex items-center gap-2 text-xl font-bold tracking-tight">
           <ShieldCheck className="text-primary" size={30} />FlowGuard
         </a>
-        <nav aria-label="Main" className="hidden gap-7 text-sm font-medium sm:flex">
+        <nav aria-label="Main" className="hidden gap-7 text-sm font-medium md:flex">
           <NavigationLinks />
         </nav>
         <Button size="icon" variant="outline" aria-label="Dark mode" aria-pressed={dark}
@@ -100,11 +101,11 @@ export function Landing({ dark, toggle }: { dark: boolean, toggle: () => void })
           {dark ? <Sun size={19} /> : <Moon size={19} />}
         </Button>
         <Button size="icon" variant="outline" aria-label="Navigation menu"
-          popoverTarget="mobile-nav" className="border-border bg-transparent sm:hidden">
+          popoverTarget="mobile-nav" className="border-border bg-transparent md:hidden">
           <Menu size={20} />
         </Button>
         <nav id="mobile-nav" aria-label="Mobile" popover="auto"
-          className="fixed inset-auto top-17 right-5 m-0 w-56 rounded-xl border bg-card p-2 text-foreground shadow-lg sm:hidden"
+          className="fixed inset-auto top-17 right-5 m-0 w-56 rounded-xl border bg-card p-2 text-foreground shadow-lg md:hidden"
           onClick={(event) => {
             if (event.target instanceof HTMLAnchorElement) event.currentTarget.hidePopover()
           }}>

@@ -42,7 +42,7 @@ git config --get user.email
 ```
 
 - [ ] Choose an editor and reserve a daily work session.
-- [ ] Create an **empty** GitHub repository named `flowguard` without a generated README. Use public visibility only for code and sample data you intend to share.
+- [x] Create an **empty** GitHub repository named `flowguard` without a generated README. Use public visibility only for code and sample data you intend to share.
 - [x] Start in a separate project directory. Check that the Git root is the new folder before staging files.
 
 ```powershell
@@ -180,10 +180,10 @@ Daily log template
 ### Day 01 — Initialize the repository
 
 - [x] Initialize a standalone FlowGuard repository with README, .gitignore, .env.example and this roadmap.
-- [ ] Create the public GitHub repository.
+- [x] Create the public GitHub repository.
 - [x] Check staged files for secrets before the first push.
-- [ ] Confirm the README appears on main.
-- [ ] Push after verification. Suggested commit `chore: initialize FlowGuard repository`
+- [x] Confirm the README appears on main.
+- [x] Push after verification. Suggested commit `chore: initialize FlowGuard repository`
 
 ### Day 02 — Configure the workspace
 

@@ -13,7 +13,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open the URL printed by Vite. The React page displays **API connected** when the local Hono route at `/api/health` responds with `{"status":"ok"}`. No secrets or Cloudflare account are needed for this check.
+Open the URL printed by Vite. Choose **View sample timeline** to follow a simulated checkout incident. The design system preview at `/design-system` displays **API connected** when the local Hono route at `/api/health` responds with `{"status":"ok"}`. No secrets or Cloudflare account are needed for this check.
 
 Run `npm.cmd run lint` and `npm.cmd run build` before committing. The build runs `npm.cmd run typecheck` and produces `apps/web/dist` and `apps/api/dist/index.js`. Both workspaces use types from `packages/shared`.
 

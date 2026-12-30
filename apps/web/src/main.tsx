@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import type { HealthResponse } from '@flowguard/shared'
 
 import './index.css'
+import { Landing } from './landing'
 import { Moon, Sun, ShieldCheck, ArrowRight } from 'lucide-react'
 import { Button } from './components/ui/button'
 import { Card } from './components/ui/card'
@@ -47,9 +48,7 @@ function Preview() {
   )
 }
 
-function App() {
-  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
-  useEffect(() => { document.documentElement.classList.toggle('dark', dark) }, [dark])
+function DesignSystem({ dark, toggle }: { dark: boolean, toggle: () => void }) {
   const [status, setStatus] = useState('Checking API...')
 
   useEffect(() => {
@@ -72,7 +71,7 @@ function App() {
         <span className="mr-auto text-xl font-bold tracking-tight">FlowGuard</span>
         <span role="status" className="text-sm text-muted-foreground">{status}</span>
         <Button variant="outline" size="icon" aria-label="Dark mode" aria-pressed={dark}
-          onClick={() => setDark(!dark)}>
+          onClick={toggle}>
           {dark ? <Sun size={19} /> : <Moon size={19} />}
         </Button>
       </header>
@@ -106,6 +105,13 @@ function App() {
       </main>
     </div>
   )
+}
+
+function App() {
+  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
+  useEffect(() => { document.documentElement.classList.toggle('dark', dark) }, [dark])
+  const Page = location.pathname === '/design-system' ? DesignSystem : Landing
+  return <Page dark={dark} toggle={() => setDark(!dark)} />
 }
 
 createRoot(document.getElementById('root')!).render(<App />)

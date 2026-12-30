@@ -63,3 +63,28 @@
     outline-offset: 3px;
   }
 }
+
+.workflow {
+  aspect-ratio: 500 / 360;
+  container-type: inline-size;
+  color: var(--primary);
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--primary) 21%, transparent) 1px, transparent 1.5px) center / 18px 18px,
+    radial-gradient(ellipse, color-mix(in srgb, var(--primary) 11%, transparent), transparent 73%);
+}
+
+@layer components {
+  .flow-node {
+    @apply absolute flex -translate-y-1/2 items-center rounded-xl border bg-card font-mono font-semibold text-foreground;
+    width: 63%;
+    padding: 3.8cqw;
+    gap: 2.5cqw;
+    font-size: 3.25cqw;
+    box-shadow: 0 8px 24px #0c514014, 0 2px 4px #0c514008;
+  }
+
+  .flow-node svg {
+    width: 4.6cqw;
+    height: 4.6cqw;
+  }
+}

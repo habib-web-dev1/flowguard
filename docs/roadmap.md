@@ -199,9 +199,9 @@ Daily log template
 
 ### Day 04 — Build the landing page
 
-- [ ] Add navigation, a concise product explanation and a link to a sample incident timeline.
-- [ ] Follow the main action on desktop and mobile.
-- [ ] Push after verification. Suggested commit `feat: introduce the event monitoring demo`
+- [x] Add navigation, a concise product explanation and a link to a sample incident timeline.
+- [x] Follow the main action on desktop and mobile.
+- [x] Push after verification. Suggested commit `feat: introduce the event monitoring demo`
 
 ### Day 05 — Explain the integration
 

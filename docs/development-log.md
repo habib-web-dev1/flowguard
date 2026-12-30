@@ -20,3 +20,10 @@
 - Minimum tested contrast was 5.43:1 for text and 3.62:1 for input borders and focus against surrounding surfaces. The form only changes local preview state.
 - Next task is the Day 04 landing page.
 - Commit `feat: add accessible design primitives`
+
+### 2026-12-30 — Day 04
+- Built the landing page with navigation, a workflow diagram and a link to a sample incident timeline for demo-101.
+- Verified lint, TypeScript and both builds. In Chrome, tapped the main link at 320px and 360px and pressed Enter at 1280px. The timeline received focus at all three widths without horizontal overflow.
+- The timeline uses static sample data. Verified the API status on the existing /design-system preview.
+- Next task is Day 05 integration documentation.
+- Commit `feat: introduce the event monitoring demo`

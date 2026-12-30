@@ -42,3 +42,13 @@ The Worker uses the `DB` binding through Drizzle in `packages/database`. Wrangle
 Run `npm.cmd run preview` and open `/api/ready` on the printed local URL. The Vite-only development server has no D1 binding. For a direct local check, run `npx.cmd wrangler d1 execute DB --local --command "SELECT 1 AS ready"`.
 
 The [production readiness check](https://flowguard.md-ahsan-habib.workers.dev/api/ready) performs a read-only query. It returns HTTP 200 when successful or 503 when unavailable. The separate `/api/health` route checks the Worker without querying D1.
+
+## Database migrations
+
+Run `npm.cmd run db:local` after installing dependencies. To rebuild from scratch without touching development data, run `npm.cmd run db:local -- --persist-to .wrangler/fresh-check` with an unused directory. Run `npm.cmd test` on Node 24+ to check constraints in memory.
+
+Versioned SQL in `packages/database/migrations` defines the database constraints and triggers. Keep the Drizzle mappings in sync. Set `workspaces.owner_id` on creation. The database creates the owner membership. Changing the owner promotes the new owner and retains the previous one as an editor.
+
+Review pending SQL and test locally before running `npm.cmd run db:remote` with an authenticated Wrangler session. This records a [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) recovery bookmark in the command output before applying pending migrations. Keep it private. Routine deployments do not migrate D1.
+
+For recovery, pause writes and preserve the current database first. Roll back the Worker through Cloudflare Deployments. For additive changes prefer leaving compatible tables in place. If database restoration is necessary, review intervening writes before using `npx.cmd wrangler d1 time-travel restore DB --bookmark=<saved-bookmark>`. Verify readiness and data before resuming writes.

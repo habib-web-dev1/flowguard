@@ -16,8 +16,7 @@
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:backup": "wrangler d1 time-travel info DB",
     "db:remote": "npm run db:backup && wrangler d1 migrations apply DB --remote",
-    "test": "node --test packages/database/schema.test.mjs",
-    "predeploy": "node packages/database/rollout.mjs"
+    "test": "node --test packages/database/schema.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -232,9 +232,9 @@ Daily log template
 
 ### Day 09 — Create migrations
 
-- [ ] Add Better Auth tables, workspaces and memberships. Define ownership constraints and indexes. Test locally before applying hosted migrations.
-- [ ] Rebuild an empty local database from versioned migrations.
-- [ ] Push after verification. Suggested commit `feat: add account and workspace schema`
+- [x] Add Better Auth tables, workspaces and memberships. Define ownership constraints and indexes. Test locally before applying hosted migrations.
+- [x] Rebuild an empty local database from versioned migrations.
+- [x] Push after verification. Suggested commit `feat: add account and workspace schema`
 
 ### Day 10 — Add email sign-in
 

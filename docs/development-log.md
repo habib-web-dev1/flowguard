@@ -55,3 +55,10 @@
 - Verified generic 503 responses with absent and failing bindings. No tables or migrations were created.
 - Next task is Day 09 migrations.
 - Commit [52bd108](https://github.com/habib-web-dev1/flowguard/commit/52bd108) `feat: connect the API to D1`
+
+### 2026-12-30 — Day 09
+- Added migration 0001 and Drizzle mappings for user, session, account, verification, workspaces and memberships. Each workspace has one designated owner.
+- Rebuilt isolated local D1 and confirmed repeat application was a no-op. Constraint tests, lint, type checking, builds and Worker dry run passed.
+- Workers Builds recorded a Time Travel bookmark before applying 0001 at 2026-12-30 16:57 UTC. Verified all six hosted tables and successful deployment of 48a0c7e. Previous Worker version 9decfbfb. See README for recovery.
+- Removed the one-time migration hook. Day 10 email sign-in remains pending.
+- Commit [48a0c7e](https://github.com/habib-web-dev1/flowguard/commit/48a0c7e) `feat: add account and workspace schema`

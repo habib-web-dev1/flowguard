@@ -205,9 +205,9 @@ Daily log template
 
 ### Day 05 — Explain the integration
 
-- [ ] Add a sample SDK call, a missing-event example and footer links. Label planned features clearly.
-- [ ] Check every link and copy the code sample.
-- [ ] Push after verification. Suggested commit `docs: illustrate the checkout monitoring workflow`
+- [x] Add a sample SDK call, a missing-event example and footer links. Label planned features clearly.
+- [x] Check every link and copy the code sample.
+- [x] Push after verification. Suggested commit `docs: illustrate the checkout monitoring workflow`
 
 ### Day 06 — Polish responsive layouts
 

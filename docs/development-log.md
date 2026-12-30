@@ -27,3 +27,10 @@
 - The timeline uses static sample data. Verified the API status on the existing /design-system preview.
 - Next task is Day 05 integration documentation.
 - Commit `feat: introduce the event monitoring demo`
+
+### 2026-12-30 — Day 05
+- Added a planned Node.js SDK example, copy button, missing confirmation scenario and footer navigation.
+- Verified lint, TypeScript, both builds and all visible links in Chrome at 1280px (8 links) and 360px (6 links). Clipboard content matched after normalizing Windows line endings. Manual copy guidance appeared without clipboard access.
+- The SDK call is illustrative. No live events are sent.
+- Next task is Day 06 responsive layout work.
+- Commit `docs: illustrate the checkout monitoring workflow`

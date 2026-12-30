@@ -1,3 +1,4 @@
+import { Integration } from './integration'
 import {
   Activity, ArrowDown, BellRing, Check, CircleAlert, Clock3, CreditCard,
   Moon, PackageCheck, ShieldCheck, Sun,
@@ -84,6 +85,7 @@ export function Landing({ dark, toggle }: { dark: boolean, toggle: () => void })
         <nav className="flex gap-7 text-sm font-medium">
           <a href="#overview" className="hidden hover:text-primary sm:block">Overview</a>
           <a href="#timeline" className="hover:text-primary">Timeline</a>
+          <a href="#integration" className="hidden hover:text-primary sm:block">Integration</a>
         </nav>
         <Button size="icon" variant="outline" aria-label="Dark mode" aria-pressed={dark}
           onClick={toggle} className="border-border bg-transparent">
@@ -100,7 +102,7 @@ export function Landing({ dark, toggle }: { dark: boolean, toggle: () => void })
               Catch missing<br /><span className="text-primary">workflow steps.</span>
             </h1>
             <p className="mt-6 max-w-md text-lg leading-8 text-muted-foreground">
-              FlowGuard tracks what should happen next and alerts you when a step is overdue.
+              FlowGuard is designed to alert you when an expected step is overdue.
               See what happens when a payment succeeds but the order confirmation is late.
             </p>
             <Button asChild className="mt-8 h-12 gap-3 px-6">
@@ -110,7 +112,16 @@ export function Landing({ dark, toggle }: { dark: boolean, toggle: () => void })
           <Workflow />
         </section>
         <Timeline />
+        <Integration />
       </main>
+      <footer className="flex flex-wrap justify-between gap-5 border-t py-8 text-sm">
+        <span className="font-semibold">FlowGuard</span>
+        <nav aria-label="Footer" className="flex flex-wrap gap-5 text-muted-foreground">
+          <a className="hover:text-primary" href="#overview">Overview</a>
+          <a className="hover:text-primary" href="#timeline">Sample timeline</a>
+          <a className="hover:text-primary" href="#integration">Integration</a>
+        </nav>
+      </footer>
     </div>
   )
 }

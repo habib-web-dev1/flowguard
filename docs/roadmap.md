@@ -217,7 +217,8 @@ Daily log template
 
 ### Day 07 — Deploy a first version
 
-- [ ] Connect GitHub to Workers Builds. Serve Vite assets and a Hono health endpoint through one Worker. Configure main for production.
+- [x] Configure and verify Vite assets and a Hono health endpoint through one local Worker.
+- [ ] Connect GitHub to Workers Builds. Configure main for production.
 - [ ] Open the workers.dev URL and check /api/health after a push.
 - [ ] Push after verification. Suggested commit `ci: deploy the landing page and health endpoint`
 

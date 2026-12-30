@@ -41,3 +41,10 @@
 - Light and dark choices survived reloads with either system theme. If storage is blocked, changes apply to the current page only.
 - Next task is Day 07 deployment.
 - Commit `fix: improve mobile navigation and theme persistence`
+
+### 2026-12-30 — Day 07 (in progress)
+- Configured one Worker for Vite assets and the Hono API. Added local preview and deployment scripts.
+- Passed lint, type checking, both builds and a deployment dry run. Local Wrangler served the homepage, JavaScript, CSS, design system and health JSON. Unknown API routes returned 404.
+- Wrangler has no authenticated account. Workers Builds connection and public verification remain pending.
+- Next task is to connect main and verify the production URL and health response.
+- Commit `ci: deploy the landing page and health endpoint`

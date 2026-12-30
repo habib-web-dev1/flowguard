@@ -24,3 +24,11 @@ Run `npm.cmd run lint` and `npm.cmd run build` before committing. The build runs
 - [Project rules](AGENTS.md)
 
 The planned stack uses React and TypeScript with a Hono API on Cloudflare Workers and D1 storage. Keep local Worker secrets in `.dev.vars` and leave [.env.example](.env.example) blank.
+
+## Cloudflare Worker
+
+Run `npm.cmd run preview` to build and serve the site locally with Wrangler. Check the printed URL and `/api/health`. To validate the bundle without uploading, run `npm.cmd run deploy -- --dry-run` after building.
+
+In Workers Builds, grant access only to `habib-web-dev1/flowguard`. Use Worker name `flowguard`, repository root, production branch `main`, Node.js 24, build command `npm run lint && npm run build` and deploy command `npm run deploy`. Keep non-production branch builds off. The root Wrangler configuration serves Vite assets and routes API requests to Hono.
+
+After a production build, verify the deployed commit, load the workers.dev homepage and confirm that `/api/health` returns HTTP 200 with `{"status":"ok"}`.

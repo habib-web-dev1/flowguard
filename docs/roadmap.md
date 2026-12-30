@@ -238,9 +238,9 @@ Daily log template
 
 ### Day 10 — Add email sign-in
 
-- [ ] Configure Better Auth, server secrets, registration, login and logout. Limit sign-up to demo testers until abuse controls are ready.
-- [ ] Test wrong passwords, duplicate accounts and logout.
-- [ ] Push after verification. Suggested commit `feat: implement email authentication`
+- [x] Configure Better Auth, server secrets, registration, login and logout. Limit sign-up to demo testers until abuse controls are ready.
+- [x] Test wrong passwords, duplicate accounts and logout.
+- [x] Push after verification. Suggested commit `feat: implement email authentication`
 
 ### Day 11 — Add Google login
 

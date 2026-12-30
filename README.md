@@ -52,3 +52,11 @@ Versioned SQL in `packages/database/migrations` defines the database constraints
 Review pending SQL and test locally before running `npm.cmd run db:remote` with an authenticated Wrangler session. This records a [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) recovery bookmark in the command output before applying pending migrations. Keep it private. Routine deployments do not migrate D1.
 
 For recovery, pause writes and preserve the current database first. Roll back the Worker through Cloudflare Deployments. For additive changes prefer leaving compatible tables in place. If database restoration is necessary, review intervening writes before using `npx.cmd wrangler d1 time-travel restore DB --bookmark=<saved-bookmark>`. Verify readiness and data before resuming writes.
+
+## Email accounts
+
+Open [Account](https://flowguard.md-ahsan-habib.workers.dev/account) to sign in or register with a tester code. Registration requires the private shared code and a password of 12–128 characters. Use synthetic tester details. Email ownership is not verified. Keep the code out of URLs, Git and screenshots.
+
+For local testing run `npm.cmd run db:local`, then `npm.cmd run auth:local` once to generate a local secret and tester code in ignored `.dev.vars`. Run `npm.cmd run preview` and use `http://localhost:8787/account` with the local code. Run `npm.cmd run test:auth` in another terminal while preview is running. The test creates a synthetic local user. Vite alone has no Worker bindings.
+
+Production uses a separate Worker secret named `BETTER_AUTH_SECRET` and an exact public origin in `BETTER_AUTH_URL`. Only the SHA-256 digest of the random production tester code is deployed as `DEMO_CODE_HASH`. To close registration, remove the digest and redeploy. Existing testers can still sign in.

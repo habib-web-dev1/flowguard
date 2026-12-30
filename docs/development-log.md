@@ -62,3 +62,10 @@
 - Workers Builds recorded a Time Travel bookmark before applying 0001 at 2026-12-30 16:57 UTC. Verified all six hosted tables and successful deployment of 48a0c7e. Previous Worker version 9decfbfb. See README for recovery.
 - Removed the one-time migration hook. Day 10 email sign-in remains pending.
 - Commit [48a0c7e](https://github.com/habib-web-dev1/flowguard/commit/48a0c7e) `feat: add account and workspace schema`
+
+### 2026-12-30 — Day 10
+- Added Better Auth email registration, login, session lookup and logout with Drizzle and D1. Only demo testers with a private code can register.
+- Verified lint, schema tests, type checking, builds, Wrangler dry run and local API tests. Tested mobile registration, reload, logout and login in Chrome.
+- Production commit 365edcb passed live tests for missing codes, duplicate registration, wrong passwords, valid sessions and logout. One synthetic tester account remains signed out. Removed the one-time Worker secret setup after deployment.
+- The shared code is a demo restriction. Email ownership verification and public registration are outside this milestone. Day 11 remains pending.
+- Commit [365edcb](https://github.com/habib-web-dev1/flowguard/commit/365edcb) `feat: implement email authentication`

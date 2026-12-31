@@ -18,7 +18,8 @@
     "db:remote": "npm run db:backup && wrangler d1 migrations apply DB --remote",
     "test": "node --test packages/database/schema.test.mjs",
     "auth:local": "node apps/api/setup-local.mjs",
-    "test:auth": "node --test apps/api/auth.test.mjs"
+    "test:auth": "node --test apps/api/auth.test.mjs",
+    "test:google": "npm run build -w @flowguard/api && node --test apps/api/google.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

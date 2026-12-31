@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --format=esm --platform=neutral --packages=external --outfile=dist/index.js"
+    "build": "esbuild src/index.ts --bundle --format=esm --platform=neutral --external:better-auth --external:drizzle-orm --external:hono --outfile=dist/index.js"
   },
   "dependencies": {
     "@flowguard/database": "0.0.0",

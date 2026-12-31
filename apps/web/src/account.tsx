@@ -8,7 +8,37 @@ export function Account() {
   const [email, setEmail] = useState('')
   const [register, setRegister] = useState(false)
   const [busy, setBusy] = useState(true)
-  const [error, setError] = useState('')
+  const [google, setGoogle] = useState(false)
+  const [error, setError] = useState(() => {
+    const query = new URLSearchParams(location.search)
+    if (query.get('google') !== 'failed') return ''
+    return query.get('error') === 'access_denied'
+      ? 'Google sign-in was cancelled.'
+      : 'Google sign-in failed. Sign in with email and link the same Google address first.'
+  })
+
+  useEffect(() => {
+    void fetch('/api/auth/providers')
+      .then(response => response.json())
+      .then(data => setGoogle(data.google === true))
+      .catch(() => setGoogle(false))
+  }, [])
+
+  async function startGoogle() {
+    setBusy(true)
+    setError('')
+    try {
+      const action = email ? 'link-social' : 'sign-in/social'
+      const response = await fetch('/api/auth/' + action, { method: 'POST' })
+      if (!response.ok) throw new Error()
+      const { url } = await response.json()
+      if (new URL(url).origin !== 'https://accounts.google.com') throw new Error()
+      location.assign(url)
+    } catch {
+      setError('Could not start Google sign-in. Try signing in with email.')
+      setBusy(false)
+    }
+  }
 
   useEffect(() => {
     async function load() {
@@ -95,6 +125,15 @@ export function Account() {
             onClick={() => { setRegister(!register); setError('') }}>
             {register ? 'Sign in instead' : 'Register as a demo tester'}
           </Button>}
+          {google && !register && <>
+            <Button className="w-full" variant="outline" disabled={busy} onClick={startGoogle}>
+              {email ? 'Link Google account' : 'Sign in with Google'}
+            </Button>
+            <p className="text-muted-foreground">
+              {email ? 'Choose the Google account with this email address.'
+                : 'First time? Sign in with email to link your Google account.'}
+            </p>
+          </>}
         </form>
       </Card>
     </main>

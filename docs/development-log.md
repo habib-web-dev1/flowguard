@@ -69,3 +69,9 @@
 - Production commit 365edcb passed live tests for missing codes, duplicate registration, wrong passwords, valid sessions and logout. One synthetic tester account remains signed out. Removed the one-time Worker secret setup after deployment.
 - The shared code is a demo restriction. Email ownership verification and public registration are outside this milestone. Day 11 remains pending.
 - Commit [365edcb](https://github.com/habib-web-dev1/flowguard/commit/365edcb) `feat: implement email authentication`
+
+### 2026-12-31 — Day 11 (in progress)
+- Added optional Better Auth Google login with explicit linking for existing demo testers. No Google credentials are committed.
+- Verified the local authorization URL, simulated consent cancellation, session expiry and email-only authentication. Lint, schema tests, type checking, both builds and Worker dry run passed.
+- Pending Google client registration, secret configuration and live OAuth verification.
+- Commit `feat: support Google sign-in`

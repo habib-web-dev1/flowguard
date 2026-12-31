@@ -60,3 +60,16 @@ Open [Account](https://flowguard.md-ahsan-habib.workers.dev/account) to sign in 
 For local testing run `npm.cmd run db:local`, then `npm.cmd run auth:local` once to generate a local secret and tester code in ignored `.dev.vars`. Run `npm.cmd run preview` and use `http://localhost:8787/account` with the local code. Run `npm.cmd run test:auth` in another terminal while preview is running. The test creates a synthetic local user. Vite alone has no Worker bindings.
 
 Production uses a separate Worker secret named `BETTER_AUTH_SECRET` and an exact public origin in `BETTER_AUTH_URL`. Only the SHA-256 digest of the random production tester code is deployed as `DEMO_CODE_HASH`. To close registration, remove the digest and redeploy. Existing testers can still sign in.
+
+## Optional Google login
+
+Use a Google OAuth web client with these exact redirect URIs for the corresponding environments.
+
+- Local `http://localhost:8787/api/auth/callback/google`
+- Hosted `https://flowguard.md-ahsan-habib.workers.dev/api/auth/callback/google`
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in ignored `.dev.vars` for local use and in Cloudflare Worker secrets for production. Without both values, Google stays disabled and email login works independently.
+
+Sign in with your invited email account, choose **Link Google account** and select the same email address. Sign out and choose **Sign in with Google**. Google cannot create accounts or automatically link matching addresses. If you cancel, return to the account form and retry or use email.
+
+After local D1 setup, run `npm.cmd run test:google` from the root. It uses synthetic OAuth settings to check the redirect, cancellation and expiry locally. A successful Google consent flow must also be verified with a configured test user.

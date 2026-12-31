@@ -73,5 +73,6 @@
 ### 2026-12-31 — Day 11 (in progress)
 - Added optional Better Auth Google login with explicit linking for existing demo testers. No Google credentials are committed.
 - Verified the local authorization URL, simulated consent cancellation, session expiry and email-only authentication. Lint, schema tests, type checking, both builds and Worker dry run passed.
-- Pending Google client registration, secret configuration and live OAuth verification.
+- Registered both callbacks, rotated the OAuth secret and stored production credentials as Worker secrets. Verified live cancellation and return to the email sign-in form. Google remains in testing mode.
+- Pending the first tester account link and successful Google login.
 - Commit `feat: support Google sign-in`

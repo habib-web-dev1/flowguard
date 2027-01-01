@@ -282,9 +282,9 @@ Daily log template
 
 ### Day 17 — Receive events
 
-- [ ] Implement POST /api/events with project key authentication, event ID, name, reference ID, timestamp and limited metadata.
-- [ ] Submit a synthetic event and find it in the correct project.
-- [ ] Push after verification. Suggested commit `feat: ingest project events`
+- [x] Implement POST /api/events with project key authentication, event ID, name, reference ID, timestamp and limited metadata.
+- [x] Submit a synthetic event and find it in the correct project.
+- [x] Push after verification. Suggested commit `feat: ingest project events`
 
 ### Day 18 — Prevent duplicate events
 

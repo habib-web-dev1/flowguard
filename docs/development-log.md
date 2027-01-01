@@ -108,3 +108,9 @@
 - Tested current, stale, revoked and archived credentials, project isolation, owner restrictions and absence of raw keys in captured application logs and audit data using local D1. Schema, lint, type checking, builds, Google tests and Wrangler dry run passed.
 - Released [05055f3](https://github.com/habib-web-dev1/flowguard/commit/05055f3) with a one-time backup-first D1 migration 0003 hook. Verified the live bundle, health, readiness and signed-out rejection without issuing production keys. Removed the hook.
 - Roll back to ccd1ec8 if necessary, retaining both additive tables. See README for D1 recovery. No blockers. Next is Day 17 event ingestion.
+
+### 2027-01-01 — Day 17
+- Added POST /api/events and migration 0004. An atomic insert derives the project from its active key. The endpoint accepts checkout identifiers, timestamp and bounded flat metadata. The project-scoped primary key prevents overwrites.
+- Local D1 accepted a synthetic payment.success for demo-101. Verified the stored project, fields and metadata and rejected invalid inputs and inactive credentials. Lint, schema, access, email, Google, type checking, builds and Wrangler dry run passed.
+- Released [90fe1f9](https://github.com/habib-web-dev1/flowguard/commit/90fe1f9) with the one-time backup-first migration hook. Verified live health, readiness and 401 responses for missing and unknown keys. Removed the temporary hook. No production test data was added.
+- Roll back to 6156795 and retain the additive events table if necessary. See README for D1 recovery. No blockers. Next is Day 18 duplicate handling.

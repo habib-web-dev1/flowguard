@@ -99,10 +99,36 @@ test('private workspace reads require a live session and current membership', as
     const verify = key => verifyProjectKey(env.DB, key)
     const scope = { projectId: one.id, workspaceId: id }
     assert.deepEqual(await verify(firstKey), scope)
+    const sample = {
+      eventId: 'pay-' + randomUUID(), name: 'payment.success', referenceId: 'demo-101',
+      timestamp: '2026-12-30T10:00:00Z', metadata: { source: 'demo', amount: 42, test: true },
+    }
+    const send = (key, body = sample) => app.request(origin + '/api/events', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...(key && { Authorization: 'Bearer ' + key }) },
+      body: JSON.stringify(body),
+    }, env)
+    assert.equal((await send(null)).status, 401)
+    assert.equal((await send(firstKey, { ...sample, projectId: three.id })).status, 400)
+    assert.equal((await send(firstKey, { ...sample, metadata: { nested: {} } })).status, 400)
+    assert.equal((await send(firstKey, { ...sample, timestamp: 'invalid' })).status, 400)
+    const accepted = await send(firstKey)
+    assert.equal(accepted.status, 201)
+    assert.deepEqual(await accepted.json(), { eventId: sample.eventId })
+    const stored = await env.DB.prepare('SELECT * FROM events WHERE event_id = ?').bind(sample.eventId).all()
+    assert.equal(stored.results.length, 1)
+    const event = stored.results[0]
+    assert.equal(event.project_id, one.id)
+    assert.equal(event.name, sample.name)
+    assert.equal(event.reference_id, sample.referenceId)
+    assert.equal(event.occurred_at, Date.parse(sample.timestamp))
+    assert.ok(event.received_at > 0)
+    assert.deepEqual(JSON.parse(event.metadata), sample.metadata)
+    const fresh = () => ({ ...sample, eventId: randomUUID() })
     assert.deepEqual(await (await status()).json(), { active: true, version: 1 })
     assert.equal((await changeKey(owner, 'issue', 0)).status, 409)
     const rotated = (await (await changeKey(owner, 'rotate', 1)).json()).key
     assert.equal(await verify(firstKey), null)
+    assert.equal((await send(firstKey, fresh())).status, 401)
     assert.equal((await changeKey(owner, 'revoke', 1)).status, 409)
     assert.deepEqual(await verify(rotated), scope)
     const record = await env.DB.prepare('SELECT * FROM project_keys WHERE project_id=?').bind(one.id).first()
@@ -110,6 +136,7 @@ test('private workspace reads require a live session and current membership', as
     const revoked = await changeKey(owner, 'revoke', 2)
     assert.deepEqual(await revoked.json(), { active: false, version: 3 })
     assert.equal(await verify(rotated), null)
+    assert.equal((await send(rotated, fresh())).status, 401)
     const lastKey = (await (await changeKey(owner, 'issue', 3)).json()).key
     assert.deepEqual(await verify(lastKey), scope)
     const audit = (await env.DB.prepare('SELECT * FROM project_key_audit WHERE project_id=? ORDER BY version').bind(one.id).all()).results
@@ -141,6 +168,7 @@ test('private workspace reads require a live session and current membership', as
     assert.equal((await listProjects(owner)).find(p => p.id === one.id).name, 'Renamed')
     assert.equal((await post(owner, target + '/archive')).status, 200)
     assert.equal(await verify(lastKey), null)
+    assert.equal((await send(lastKey, fresh())).status, 401)
     assert.equal((await changeKey(owner, 'rotate', 4)).status, 409)
     assert.equal((await edit(owner, target, { name: 'Archived' })).status, 404)
     assert.deepEqual(await listProjects(owner), [two])

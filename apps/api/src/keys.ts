@@ -13,7 +13,12 @@ export async function generateKey() {
   return { key, digest: await digest(key) }
 }
 
-export async function verifyProjectKey(db: DatabaseBindings['DB'], key: string) {
+export async function projectKeyDigest(key: string) {
   if (!/^fg_live_[0-9a-f]{64}$/.test(key)) return null
-  return await findKeyProject(db, await digest(key)) ?? null
+  return digest(key)
+}
+
+export async function verifyProjectKey(db: DatabaseBindings['DB'], key: string) {
+  const hash = await projectKeyDigest(key)
+  return hash ? await findKeyProject(db, hash) ?? null : null
 }

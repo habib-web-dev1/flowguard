@@ -1,7 +1,7 @@
 import { createAuth, googleCredentials, validCode, type Bindings } from './auth'
-import { generateKey } from './keys'
-import { ownerKeys } from '@flowguard/database'
-import { keyChange } from '@flowguard/shared'
+import { generateKey, projectKeyDigest } from './keys'
+import { findKeyProject, ingestEvent, ownerKeys } from '@flowguard/database'
+import { eventInput, keyChange } from '@flowguard/shared'
 import { accessibleWorkspaces, firstWorkspace, isDatabaseReady, renameWorkspace, updateDisplayName, workspaceProjects } from '@flowguard/database'
 import { bodyLimit } from 'hono/body-limit'
 import { HTTPException } from 'hono/http-exception'
@@ -119,6 +119,23 @@ app.post(keyRoute, sameOrigin, limit, async c => {
   const changed = await store.change(version, action === 'issue', issued?.digest ?? null)
   if (!changed) return c.json({ message: 'Refresh project key status' }, 409)
   return c.json({ active: !!issued, version: changed.version, key: issued?.key })
+})
+
+app.post('/api/events', bodyLimit({ maxSize: 8192 }), async c => {
+  c.header('Cache-Control', 'no-store')
+  const bearer = /^Bearer (\S+)$/i.exec(c.req.header('Authorization') ?? '')
+  const hash = bearer && await projectKeyDigest(bearer[1])
+  const unauthorized = () => c.json({ message: 'Invalid project key' }, 401)
+  if (!hash) return unauthorized()
+  if (c.req.header('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    return c.json({ message: 'Expected application/json' }, 415)
+  }
+  const parsed = eventInput.safeParse(await c.req.json().catch(() => null))
+  if (!parsed.success) return c.json({ message: 'Invalid event' }, 400)
+  const saved = await ingestEvent(c.env.DB, hash, parsed.data)
+  if (saved) return c.json(saved, 201)
+  if (!await findKeyProject(c.env.DB, hash)) return unauthorized()
+  return c.json({ message: 'Event ID already used' }, 409)
 })
 
 app.get('/api/health', (c) => c.json({ status: 'ok' } satisfies HealthResponse))

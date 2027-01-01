@@ -83,3 +83,21 @@ Workspace owners can open Projects, choose **Ingestion key** on an active projec
 The Worker generates 32 random bytes. D1 stores the SHA-256 digest, version and change metadata. The audit table records the project, actor, version, action and time. Do not put keys in URLs, frontend bundles, logs or screenshots.
 
 Run `npm.cmd run db:local` followed by `npm.cmd run test:access` to verify key handling using temporary local projects.
+
+## Receive a project event
+
+Send a server-side `POST /api/events` request with `Authorization: Bearer <project-key>` and `Content-Type: application/json`. The active key determines the project. Keep credentials and personal data out of the payload.
+
+```json
+{
+  "eventId": "pay-demo-101",
+  "name": "payment.success",
+  "referenceId": "demo-101",
+  "timestamp": "2026-12-30T10:00:00Z",
+  "metadata": { "source": "demo-store" }
+}
+```
+
+Use an ISO 8601 timestamp with a timezone. Identifiers and names start with an ASCII letter or digit and allow letters, digits, dots, underscores, colons and hyphens up to 128 characters. Optional metadata accepts up to 10 flat fields. Field names start with a letter and allow letters, digits, underscores and hyphens up to 32 characters. Values may be booleans, numbers or strings up to 256 characters. The JSON body is limited to 8 KiB.
+
+A successful write returns HTTP 201 and the event ID. Reusing an ID in the same project returns 409. Missing or inactive keys return 401 for a valid payload. Run `npm.cmd run db:local` and `npm.cmd run test:access` to exercise the endpoint with synthetic data and check the stored project directly in local D1.

@@ -22,3 +22,14 @@ export const keyChange = z.strictObject({
 })
 export type KeyChange = z.infer<typeof keyChange>
 export type KeyStatus = { active: boolean, version: number }
+const identifier = z.string().max(128).regex(/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/)
+export const eventInput = z.strictObject({
+  eventId: identifier,
+  name: identifier,
+  referenceId: identifier,
+  timestamp: z.iso.datetime({ offset: true }),
+  metadata: z.record(
+    z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,31}$/),
+    z.union([z.string().max(256), z.number(), z.boolean()]),
+  ).refine(value => Object.keys(value).length <= 10).default({}),
+}).refine(value => !JSON.stringify(value).includes('fg_live_'))

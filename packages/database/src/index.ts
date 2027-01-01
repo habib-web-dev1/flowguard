@@ -74,3 +74,14 @@ export function workspaceProjects(binding: D1Database, workspaceId: string, user
     },
   }
 }
+// Resolve the active project and write in one statement so revocation cannot race the insert.
+export function ingestEvent(binding: D1Database, digest: string,
+  event: { eventId: string, name: string, referenceId: string, timestamp: string, metadata: object }) {
+  return connectDatabase(binding).get<{ eventId: string }>(sql`
+    INSERT INTO events (project_id, event_id, name, reference_id, occurred_at, received_at, metadata)
+    SELECT p.id, ${event.eventId}, ${event.name}, ${event.referenceId},
+      ${Date.parse(event.timestamp)}, ${Date.now()}, ${JSON.stringify(event.metadata)}
+    FROM project_keys k JOIN projects p ON p.id = k.project_id
+    WHERE k.digest = ${digest} AND p.archived_at IS NULL
+    ON CONFLICT(project_id, event_id) DO NOTHING RETURNING event_id AS eventId`)
+}

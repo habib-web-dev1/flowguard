@@ -13,6 +13,7 @@ test('account and workspace constraints on an empty database', () => {
   run(readFileSync(new URL('./migrations/0001_accounts_workspaces.sql', import.meta.url), 'utf8'))
   run(readFileSync(new URL('./migrations/0002_projects.sql', import.meta.url), 'utf8'))
   run(readFileSync(new URL('./migrations/0003_project_keys.sql', import.meta.url), 'utf8'))
+  run(readFileSync(new URL('./migrations/0004_events.sql', import.meta.url), 'utf8'))
   run("INSERT INTO user(id,name,email,created_at,updated_at) VALUES ('a','A','a@example.org',1,1),('b','B','b@example.org',1,1)")
   reject("UPDATE user SET email='A@example.org' WHERE id='b'")
   run("INSERT INTO session(id,token,user_id,expires_at,created_at,updated_at) VALUES ('1','synthetic','b',2,1,1)")
@@ -24,6 +25,8 @@ test('account and workspace constraints on an empty database', () => {
   reject("INSERT INTO projects VALUES ('p','missing','Project',1,1,NULL)")
   reject("INSERT INTO projects VALUES ('p','w',' ',1,1,NULL)")
   run("INSERT INTO projects VALUES ('p','w','Project',1,1,NULL)")
+  reject("INSERT INTO events VALUES ('missing','e','payment.success','demo-101',1,2,'{}')")
+  run("INSERT INTO events VALUES ('p','e','payment.success','demo-101',1,2,'{}')")
   reject("INSERT INTO project_keys VALUES ('p','short',1,'a',1)")
   run("INSERT INTO project_keys VALUES ('p',hex(zeroblob(32)),1,'a',1)")
   run("UPDATE project_keys SET digest=NULL,version=2")
@@ -41,7 +44,7 @@ test('account and workspace constraints on an empty database', () => {
   assert.equal(scalar("SELECT role FROM memberships WHERE user_id='a'"), 'editor')
   run('DELETE FROM workspaces')
   run('DELETE FROM user')
-  for (const table of ['project_keys', 'project_key_audit', 'projects', 'memberships', 'session', 'account']) {
+  for (const table of ['events', 'project_keys', 'project_key_audit', 'projects', 'memberships', 'session', 'account']) {
     assert.equal(scalar(`SELECT count(*) FROM ${table}`), 0)
   }
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])

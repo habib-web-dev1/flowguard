@@ -106,3 +106,12 @@ export const projectKeyAudit = sqliteTable('project_key_audit', {
   primaryKey({ columns: [t.projectId, t.version] }),
   check('key_action', sql`${t.action} in ('issue','rotate','revoke')`),
 ])
+export const events = sqliteTable('events', {
+  projectId: text('project_id').notNull().references(() => projects.id, { onDelete: 'cascade' }),
+  eventId: text('event_id').notNull(),
+  name: text('name').notNull(),
+  referenceId: text('reference_id').notNull(),
+  occurredAt: date('occurred_at').notNull(),
+  receivedAt: date('received_at').notNull(),
+  metadata: text('metadata').notNull(),
+}, t => [primaryKey({ columns: [t.projectId, t.eventId] })])

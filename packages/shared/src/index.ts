@@ -16,3 +16,9 @@ export type WorkspaceAccess = {
 }
 export type Project = { id: string, name: string }
 export type ProjectPage = { projects: Project[], next: string | null }
+export const keyChange = z.strictObject({
+  action: z.enum(['issue', 'rotate', 'revoke']),
+  version: z.number().int().nonnegative(),
+})
+export type KeyChange = z.infer<typeof keyChange>
+export type KeyStatus = { active: boolean, version: number }

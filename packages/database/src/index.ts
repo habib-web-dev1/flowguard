@@ -1,4 +1,5 @@
 import * as schema from './schema'
+export { ownerKeys, findKeyProject } from './keys'
 import type { D1Database } from '@cloudflare/workers-types'
 import { and, eq, sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'

@@ -82,3 +82,27 @@ export const projects = sqliteTable('projects', {
   index('projects_workspace_active_idx').on(t.workspaceId, t.archivedAt, t.id),
   check('project_name', sql`length(trim(${t.name})) between 1 and 80`),
 ])
+
+const keyFields = () => ({
+  projectId: text('project_id').notNull().references(() => projects.id, { onDelete: 'cascade' }),
+  version: integer('version').notNull(),
+  actorId: text('actor_id').notNull(),
+  changedAt: date('changed_at').notNull(),
+})
+
+export const projectKeys = sqliteTable('project_keys', {
+  ...keyFields(),
+  digest: text('digest').unique(),
+}, t => [
+  primaryKey({ columns: [t.projectId] }),
+  check('digest_length', sql`${t.digest} is null or length(${t.digest}) = 64`),
+  check('positive_version', sql`${t.version} > 0`),
+])
+
+export const projectKeyAudit = sqliteTable('project_key_audit', {
+  ...keyFields(),
+  action: text('action', { enum: ['issue', 'rotate', 'revoke'] }).notNull(),
+}, t => [
+  primaryKey({ columns: [t.projectId, t.version] }),
+  check('key_action', sql`${t.action} in ('issue','rotate','revoke')`),
+])

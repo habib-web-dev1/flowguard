@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { getPlatformProxy } from 'wrangler'
-import app from './dist/index.js'
+import console from 'node:console'
+import { inspect } from 'node:util'
+import app, { verifyProjectKey } from './dist/index.js'
 
 test('private workspace reads require a live session and current membership', async t => {
   const proxy = await getPlatformProxy({ remoteBindings: false })
@@ -75,6 +77,46 @@ test('private workspace reads require a live session and current membership', as
     assert.deepEqual(choices.map(w => w.id), [id, second].sort())
     assert.equal((await (await read(other)).json()).role, 'viewer')
     const target = projects + '/' + one.id
+    const logs = []
+    for (const method of ['debug', 'info', 'log', 'warn', 'error']) {
+      t.mock.method(console, method, (...args) => logs.push(inspect(args)))
+    }
+    const changeKey = (user, action, version, project = target, source = origin) =>
+      app.request(origin + '/api/' + project + '/key', {
+        method: 'POST', headers: { cookie: user?.cookie ?? '', origin: source, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, version }),
+      }, env)
+    const status = () => read(owner, '/' + id + '/projects/' + one.id + '/key')
+    assert.equal((await changeKey(null, 'issue', 0)).status, 401)
+    assert.equal((await changeKey(other, 'issue', 0)).status, 403)
+    assert.equal((await changeKey(other, 'issue', 0, another + '/' + one.id)).status, 409)
+    assert.equal((await changeKey(owner, 'issue', 0, target, 'https://example.invalid')).status, 403)
+    assert.deepEqual(await (await status()).json(), { active: false, version: 0 })
+    const issue = await changeKey(owner, 'issue', 0)
+    assert.equal(issue.status, 200)
+    assert.match(issue.headers.get('cache-control'), /no-store/)
+    const firstKey = (await issue.json()).key
+    const verify = key => verifyProjectKey(env.DB, key)
+    const scope = { projectId: one.id, workspaceId: id }
+    assert.deepEqual(await verify(firstKey), scope)
+    assert.deepEqual(await (await status()).json(), { active: true, version: 1 })
+    assert.equal((await changeKey(owner, 'issue', 0)).status, 409)
+    const rotated = (await (await changeKey(owner, 'rotate', 1)).json()).key
+    assert.equal(await verify(firstKey), null)
+    assert.equal((await changeKey(owner, 'revoke', 1)).status, 409)
+    assert.deepEqual(await verify(rotated), scope)
+    const record = await env.DB.prepare('SELECT * FROM project_keys WHERE project_id=?').bind(one.id).first()
+    assert.equal(record.digest.length, 64)
+    const revoked = await changeKey(owner, 'revoke', 2)
+    assert.deepEqual(await revoked.json(), { active: false, version: 3 })
+    assert.equal(await verify(rotated), null)
+    const lastKey = (await (await changeKey(owner, 'issue', 3)).json()).key
+    assert.deepEqual(await verify(lastKey), scope)
+    const audit = (await env.DB.prepare('SELECT * FROM project_key_audit WHERE project_id=? ORDER BY version').bind(one.id).all()).results
+    assert.deepEqual(audit.map(row => row.action), ['issue', 'rotate', 'revoke', 'issue'])
+    assert.ok(audit.every(row => row.actor_id === owner.id))
+    assert.ok(!JSON.stringify([logs, audit, record]).includes('fg_live_'))
+    assert.ok(!JSON.stringify([logs, audit]).includes(record.digest))
     assert.equal((await listProjects(other)).length, 2)
     assert.equal((await post(other, projects, 'Denied')).status, 403)
     assert.equal((await edit(other, target, { name: 'Denied' })).status, 403)
@@ -94,9 +136,12 @@ test('private workspace reads require a live session and current membership', as
     const deniedEdit = () => edit(other, route, { name: 'Not allowed' })
     assert.equal((await deniedEdit()).status, 403)
     await sql("UPDATE memberships SET role = 'editor' WHERE user_id = ? AND workspace_id = ?", other.id, id)
+    assert.equal((await changeKey(other, 'rotate', 4)).status, 403)
     assert.equal((await edit(other, target, { name: 'Renamed' })).status, 200)
     assert.equal((await listProjects(owner)).find(p => p.id === one.id).name, 'Renamed')
     assert.equal((await post(owner, target + '/archive')).status, 200)
+    assert.equal(await verify(lastKey), null)
+    assert.equal((await changeKey(owner, 'rotate', 4)).status, 409)
     assert.equal((await edit(owner, target, { name: 'Archived' })).status, 404)
     assert.deepEqual(await listProjects(owner), [two])
     assert.deepEqual(await listProjects(other, second), [three])

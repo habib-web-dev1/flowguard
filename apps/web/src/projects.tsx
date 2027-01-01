@@ -4,6 +4,7 @@ import { nameUpdate, type Project, type ProjectPage, type WorkspaceAccess } from
 import { Button } from './components/ui/button'
 import { Card } from './components/ui/card'
 import { Input } from './components/ui/input'
+import { ProjectKey } from './project-key'
 
 async function request<T>(url: string, method = 'GET', name?: string): Promise<T> {
   const response = await fetch(url, {
@@ -23,6 +24,7 @@ export function Projects({ workspace }: { workspace?: WorkspaceAccess }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [editing, setEditing] = useState<Project>()
+  const [keyProject, setKeyProject] = useState<Project>()
   const [archiving, setArchiving] = useState<Project>()
   const [name, setName] = useState('')
   const writable = workspace && workspace.role !== 'viewer'
@@ -82,6 +84,7 @@ export function Projects({ workspace }: { workspace?: WorkspaceAccess }) {
   }
 
   return <div className="space-y-4">
+    {keyProject && <ProjectKey project={keyProject} base={base} close={() => setKeyProject(undefined)} />}
     {!workspace && <Card className="space-y-4">
       <h2>Start with a workspace</h2>
       <p className="text-muted-foreground">Your projects will belong to this workspace. You can rename it in Settings.</p>
@@ -117,7 +120,9 @@ export function Projects({ workspace }: { workspace?: WorkspaceAccess }) {
               <Button disabled={busy} onClick={() => run(() => archive(project))}>Confirm archive</Button>
               <Button className="ml-2" variant="outline" disabled={busy} onClick={() => setArchiving(undefined)}>Cancel</Button>
             </div>
-          : <div className="flex gap-2">
+          : <div className="flex flex-wrap gap-2">
+              {workspace?.role === 'owner' && <Button variant="outline" disabled={busy}
+                onClick={() => setKeyProject(project)}>Ingestion key</Button>}
               <Button variant="outline" disabled={busy} onClick={() => {
                 start(project)
                 document.getElementById('project-name')?.focus()

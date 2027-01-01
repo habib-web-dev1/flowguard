@@ -75,3 +75,11 @@ For direct first-time Google sign-in, set the private Worker secret `GOOGLE_TEST
 For an existing email account, sign in with your password, choose **Link Google account** and select the same email address. Sign out and choose **Sign in with Google**. Matching email addresses are never automatically linked. If you cancel, return to the account form and retry or use email.
 
 After local D1 setup, run `npm.cmd run test:google` from the root. It uses synthetic OAuth settings to check the redirect, cancellation and expiry locally. A successful Google consent flow must also be verified with a configured test user.
+
+## Project ingestion keys
+
+Workspace owners can open Projects, choose **Ingestion key** on an active project and generate one server credential. Save it in your server secret store before closing. The dashboard never retrieves an existing secret. If you lose it, rotate it and update the server immediately. Rotation and revocation invalidate the previous key immediately. Archived projects cannot authenticate.
+
+The Worker generates 32 random bytes. D1 stores the SHA-256 digest, version and change metadata. The audit table records the project, actor, version, action and time. Do not put keys in URLs, frontend bundles, logs or screenshots.
+
+Run `npm.cmd run db:local` followed by `npm.cmd run test:access` to verify key handling using temporary local projects.

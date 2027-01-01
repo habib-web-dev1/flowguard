@@ -1,6 +1,10 @@
 import { createAuth, googleCredentials, validCode, type Bindings } from './auth'
+import { generateKey } from './keys'
+import { ownerKeys } from '@flowguard/database'
+import { keyChange } from '@flowguard/shared'
 import { accessibleWorkspaces, firstWorkspace, isDatabaseReady, renameWorkspace, updateDisplayName, workspaceProjects } from '@flowguard/database'
 import { bodyLimit } from 'hono/body-limit'
+import { HTTPException } from 'hono/http-exception'
 import { Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
 import { nameUpdate, type HealthResponse, type WorkspaceAccess } from '@flowguard/shared'
@@ -93,6 +97,30 @@ app.post(`${projects}/:id/archive`, sameOrigin, canManage, async c => {
   return row ? c.json(row) : c.notFound()
 })
 
+const keyRoute = `${projects}/:id/key` as const
+// Database errors can include bound parameters. Never log or return those details.
+app.onError((error, c) => error instanceof HTTPException
+  ? error.getResponse() : c.json({ message: 'Request failed' }, 500))
+app.use(keyRoute, async (c, next) => {
+  if (c.get('workspace').role !== 'owner') return c.json({ message: 'Owner access required' }, 403)
+  await next()
+})
+app.get(keyRoute, async c => {
+  const store = ownerKeys(c.env.DB, c.get('workspace').id, c.req.param('id'), c.get('userId'))
+  const status = await store.status()
+  return status ? c.json({ active: !!status.active, version: status.version }) : c.notFound()
+})
+app.post(keyRoute, sameOrigin, limit, async c => {
+  const parsed = keyChange.safeParse(await c.req.json().catch(() => null))
+  if (!parsed.success) return c.json({ message: 'Invalid key change' }, 400)
+  const { action, version } = parsed.data
+  const store = ownerKeys(c.env.DB, c.get('workspace').id, c.req.param('id'), c.get('userId'))
+  const issued = action === 'revoke' ? null : await generateKey()
+  const changed = await store.change(version, action === 'issue', issued?.digest ?? null)
+  if (!changed) return c.json({ message: 'Refresh project key status' }, 409)
+  return c.json({ active: !!issued, version: changed.version, key: issued?.key })
+})
+
 app.get('/api/health', (c) => c.json({ status: 'ok' } satisfies HealthResponse))
 
 app.get('/api/ready', async (c) => {
@@ -160,4 +188,5 @@ app.on(['GET', 'POST'], [
 })
 
 export { isInvitedGoogleUser } from './auth'
+export { verifyProjectKey } from './keys'
 export default app

@@ -245,8 +245,8 @@ Daily log template
 ### Day 11 — Add Google login
 
 - [x] Register OAuth callbacks for local and hosted environments. Store the client secret in Worker secrets. Keep email login usable independently.
-- [ ] Test login, cancelled consent and session expiry.
-- [ ] Push after verification. Suggested commit `feat: support Google sign-in`
+- [x] Test login, cancelled consent and session expiry.
+- [x] Push after verification. Suggested commit `feat: support Google sign-in`
 
 ### Day 12 — Protect data
 

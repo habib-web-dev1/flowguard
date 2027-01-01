@@ -70,9 +70,10 @@
 - The shared code is a demo restriction. Email ownership verification and public registration are outside this milestone. Day 11 remains pending.
 - Commit [365edcb](https://github.com/habib-web-dev1/flowguard/commit/365edcb) `feat: implement email authentication`
 
-### 2026-12-31 — Day 11 (in progress)
+### 2027-01-01 — Day 11
 - Added optional Better Auth Google login with explicit linking for existing demo testers. No Google credentials are committed.
 - Verified the local authorization URL, simulated consent cancellation, session expiry and email-only authentication. Lint, schema tests, type checking, both builds and Worker dry run passed.
 - Registered both callbacks, rotated the OAuth secret and stored production credentials as Worker secrets. Verified live cancellation and return to the email sign-in form. Google remains in testing mode.
-- Pending the first tester account link and successful Google login.
-- Commit `feat: support Google sign-in`
+- Fixed `signup_disabled` for the invited, verified Google tester. The Worker checks the private invitation before creating a user. Existing email accounts still require explicit linking.
+- Verified first-time Google sign-in, session persistence after reload, logout and returning Google sign-in in production. No Day 11 blockers remain. Day 12 is pending.
+- Commits [a28e573](https://github.com/habib-web-dev1/flowguard/commit/a28e573), [d94c061](https://github.com/habib-web-dev1/flowguard/commit/d94c061) and [0ab0d2e](https://github.com/habib-web-dev1/flowguard/commit/0ab0d2e).

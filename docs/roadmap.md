@@ -250,9 +250,9 @@ Daily log template
 
 ### Day 12 — Protect data
 
-- [ ] Validate the session and workspace membership on every private API route. Redirect signed-out dashboard visitors.
-- [ ] Verify a second account cannot read the first workspace.
-- [ ] Push after verification. Suggested commit `feat: enforce workspace access checks`
+- [x] Validate the session and workspace membership on every private API route. Redirect signed-out dashboard visitors.
+- [x] Verify a second account cannot read the first workspace.
+- [x] Push after verification. Suggested commit `feat: enforce workspace access checks`
 
 ### Day 13 — Build dashboard navigation
 

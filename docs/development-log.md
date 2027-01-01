@@ -77,3 +77,9 @@
 - Fixed `signup_disabled` for the invited, verified Google tester. The Worker checks the private invitation before creating a user. Existing email accounts still require explicit linking.
 - Verified first-time Google sign-in, session persistence after reload, logout and returning Google sign-in in production. No Day 11 blockers remain. Day 12 is pending.
 - Commits [a28e573](https://github.com/habib-web-dev1/flowguard/commit/a28e573), [d94c061](https://github.com/habib-web-dev1/flowguard/commit/d94c061) and [0ab0d2e](https://github.com/habib-web-dev1/flowguard/commit/0ab0d2e).
+
+### 2027-01-01 — Day 12
+- Protected workspace reads with live Better Auth sessions and indexed membership checks. The dashboard uses the first accessible workspace by ID unless one is specified. No schema changes.
+- Verified the signed-out dashboard redirect in a local browser. Two-account local D1 tests covered denied reads, viewer access, revocation and expired sessions. Lint, type checking, builds, schema, email and Google tests passed.
+- No blockers. Next is Day 13 dashboard navigation.
+- Commit `feat: enforce workspace access checks`

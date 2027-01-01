@@ -19,6 +19,7 @@
     "test": "node --test packages/database/schema.test.mjs",
     "auth:local": "node apps/api/setup-local.mjs",
     "test:auth": "node --test apps/api/auth.test.mjs",
+    "test:access": "npm run build -w @flowguard/api && node --test apps/api/access.test.mjs",
     "test:google": "npm run build -w @flowguard/api && node --test apps/api/google.test.mjs"
   },
   "devDependencies": {

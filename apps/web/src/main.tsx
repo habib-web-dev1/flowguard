@@ -1,4 +1,5 @@
 import { Account } from './account'
+import { Dashboard } from './dashboard'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { HealthResponse } from '@flowguard/shared'
@@ -123,6 +124,7 @@ function App() {
   }
 
   if (location.pathname === '/account') return <Account />
+  if (/^\/dashboard(?:\/|$)/.test(location.pathname)) return <Dashboard />
   const Page = location.pathname === '/design-system' ? DesignSystem : Landing
   return <Page dark={dark} toggle={toggle} />
 }

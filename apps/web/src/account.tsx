@@ -112,7 +112,10 @@ export function Account() {
         <ShieldCheck size={36} className="text-primary" />
         <h1 className="my-5 text-3xl">{title}</h1>
         <form key={title} onSubmit={submit} className="space-y-4 text-sm [&_input]:mt-2 [&_label]:block">
-          {email ? <p className="wrap-anywhere">Signed in as {email}</p> : <>
+          {email ? <>
+            <p className="wrap-anywhere">Signed in as {email}</p>
+            <a className="inline-block font-semibold text-primary underline" href="/dashboard">Open dashboard</a>
+          </> : <>
             {register && <>
               <p className="text-muted-foreground">Registration is limited to invited demo testers.</p>
               <label>Name<Input name="name" autoComplete="name" required maxLength={80} /></label>

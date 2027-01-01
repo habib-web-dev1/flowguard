@@ -1,9 +1,32 @@
 import { createAuth, googleCredentials, validCode, type Bindings } from './auth'
-import { isDatabaseReady } from '@flowguard/database'
+import { accessibleWorkspace, isDatabaseReady } from '@flowguard/database'
 import { Hono } from 'hono'
-import type { HealthResponse } from '@flowguard/shared'
+import { createMiddleware } from 'hono/factory'
+import type { HealthResponse, WorkspaceAccess } from '@flowguard/shared'
 
-const app = new Hono<{ Bindings: Bindings }>()
+type Api = { Bindings: Bindings, Variables: { workspace: WorkspaceAccess } }
+const app = new Hono<Api>()
+
+const requireWorkspace = createMiddleware<Api>(async (c, next) => {
+  c.header('Cache-Control', 'private, no-store')
+  const env = c.env
+  if (!env?.DB || !env.BETTER_AUTH_SECRET || !env.BETTER_AUTH_URL) {
+    return c.json({ message: 'Authentication unavailable' }, 503)
+  }
+  const session = await createAuth(env).api.getSession({ headers: c.req.raw.headers })
+  if (!session) return c.json({ message: 'Sign in required' }, 401)
+  const id = c.req.path === '/api/workspaces' ? undefined : c.req.param('workspaceId')
+  if (id === undefined && c.req.path !== '/api/workspaces') return c.notFound()
+  const workspace = await accessibleWorkspace(env.DB, session.user.id, id)
+  if (!workspace) return c.json({ message: 'Workspace unavailable' }, 404)
+  c.set('workspace', workspace)
+  await next()
+})
+
+app.use('/api/workspaces', requireWorkspace)
+app.use('/api/workspaces/:workspaceId/*', requireWorkspace)
+app.get('/api/workspaces', c => c.json(c.get('workspace')))
+app.get('/api/workspaces/:workspaceId', c => c.json(c.get('workspace')))
 
 app.get('/api/health', (c) => c.json({ status: 'ok' } satisfies HealthResponse))
 

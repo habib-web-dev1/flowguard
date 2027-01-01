@@ -270,9 +270,9 @@ Daily log template
 
 ### Day 15 — Manage projects
 
-- [ ] Add project tables, creation, listing, renaming and archiving. Scope each operation to the workspace.
-- [ ] Archive a project and verify unrelated projects remain visible.
-- [ ] Push after verification. Suggested commit `feat: manage monitored projects`
+- [x] Add project tables, creation, listing, renaming and archiving. Scope each operation to the workspace.
+- [x] Archive a project and verify unrelated projects remain visible.
+- [x] Push after verification. Suggested commit `feat: manage monitored projects`
 
 ### Day 16 — Issue project keys
 

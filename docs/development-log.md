@@ -96,3 +96,9 @@
 - Verified blank input feedback and both saves after a browser reload with local D1. Tested profile isolation, invalid payloads, cross-origin requests, expired sessions, and denied viewer, editor and nonmember edits.
 - Lint, type checking, builds, schema, access and Google checks passed. No migration or blockers. Next is Day 15.
 - Commit `feat: add profile and workspace settings`
+
+### 2027-01-01 — Day 15
+- Added workspace-scoped project creation, active lists, renaming and confirmed archival. Owners and editors can manage projects. Viewers can read. Accounts with no memberships can explicitly create a first workspace.
+- Verified migration 0002 locally and on an empty schema. Local D1 tests covered cross-workspace isolation, viewer restrictions, edits and retention of unrelated projects after archive. Lint, type checking, builds, schema and Google checks passed.
+- Deployed [1658a12](https://github.com/habib-web-dev1/flowguard/commit/1658a12) with a one-time Workers Builds predeploy step for the D1 Time Travel bookmark, migration and column check. Verified the live bundle, readiness, health and signed-out project rejection. Removed the hook for routine deployments.
+- Previous working release b654379. For rollback, restore that Worker and leave the additive projects table intact. See README for D1 recovery. No blockers. Next is Day 16.

@@ -23,6 +23,7 @@ test('private workspace reads require a live session and current membership', as
   const owner = await register()
   const other = await register()
   const id = randomUUID()
+  const second = randomUUID()
   const read = (account, path = '/' + id) => app.request(origin + '/api/workspaces' + path,
     { headers: { cookie: account?.cookie ?? '' } }, env)
   try {
@@ -37,14 +38,22 @@ test('private workspace reads require a live session and current membership', as
       assert.equal(denied.status, 404)
       assert.deepEqual(await denied.json(), { message: 'Workspace unavailable' })
     }
+    const list = '?list=1'
+    assert.equal((await read(null, list)).status, 401)
+    assert.deepEqual(await (await read(other, list)).json(), [])
+    await sql('INSERT INTO workspaces VALUES (?, ?, ?, 1, 1)', second, 'Other', other.id)
+    assert.equal((await read(owner, '/' + second)).status, 404)
     await sql("INSERT INTO memberships VALUES (?, ?, 'viewer', 1)", id, other.id)
+    const choices = await (await read(other, list)).json()
+    assert.deepEqual(choices.map(w => w.id), [id, second].sort())
     assert.equal((await (await read(other)).json()).role, 'viewer')
-    await sql('DELETE FROM memberships WHERE user_id = ?', other.id)
+    await sql('DELETE FROM memberships WHERE user_id = ? AND workspace_id = ?', other.id, id)
+    assert.deepEqual(await (await read(other, list)).json(), [{ id: second, name: 'Other', role: 'owner' }])
     assert.equal((await read(other)).status, 404)
     await sql('UPDATE session SET expires_at = 1 WHERE user_id = ?', owner.id)
     assert.equal((await read(owner)).status, 401)
   } finally {
-    await sql('DELETE FROM workspaces WHERE id = ?', id)
+    await sql('DELETE FROM workspaces WHERE id IN (?, ?)', id, second)
     await sql('DELETE FROM user WHERE id IN (?, ?)', owner.id, other.id)
   }
 })

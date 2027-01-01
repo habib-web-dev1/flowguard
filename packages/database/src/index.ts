@@ -9,7 +9,7 @@ export function connectDatabase(binding: D1Database) {
   return drizzle(binding, { schema })
 }
 
-export function accessibleWorkspace(binding: D1Database, userId: string, id?: string) {
+export function accessibleWorkspaces(binding: D1Database, userId: string, id?: string) {
   const { memberships, workspaces } = schema
   return connectDatabase(binding)
     .select({ id: workspaces.id, name: workspaces.name, role: memberships.role })
@@ -17,7 +17,7 @@ export function accessibleWorkspace(binding: D1Database, userId: string, id?: st
     .innerJoin(workspaces, eq(workspaces.id, memberships.workspaceId))
     .where(and(eq(memberships.userId, userId),
       id === undefined ? undefined : eq(memberships.workspaceId, id)))
-    .orderBy(memberships.workspaceId).limit(1).get()
+    .orderBy(memberships.workspaceId)
 }
 
 export async function isDatabaseReady(binding: D1Database) {

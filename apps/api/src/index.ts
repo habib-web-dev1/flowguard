@@ -1,5 +1,5 @@
 import { createAuth, googleCredentials, validCode, type Bindings } from './auth'
-import { accessibleWorkspace, isDatabaseReady } from '@flowguard/database'
+import { accessibleWorkspaces, isDatabaseReady } from '@flowguard/database'
 import { Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
 import type { HealthResponse, WorkspaceAccess } from '@flowguard/shared'
@@ -17,7 +17,11 @@ const requireWorkspace = createMiddleware<Api>(async (c, next) => {
   if (!session) return c.json({ message: 'Sign in required' }, 401)
   const id = c.req.path === '/api/workspaces' ? undefined : c.req.param('workspaceId')
   if (id === undefined && c.req.path !== '/api/workspaces') return c.notFound()
-  const workspace = await accessibleWorkspace(env.DB, session.user.id, id)
+  const query = accessibleWorkspaces(env.DB, session.user.id, id)
+  if (id === undefined && c.req.method === 'GET' && c.req.query('list') === '1') {
+    return c.json(await query.all())
+  }
+  const workspace = await query.limit(1).get()
   if (!workspace) return c.json({ message: 'Workspace unavailable' }, 404)
   c.set('workspace', workspace)
   await next()

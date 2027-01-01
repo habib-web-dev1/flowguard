@@ -83,3 +83,10 @@
 - Verified the signed-out dashboard redirect in a local browser. Two-account local D1 tests covered denied reads, viewer access, revocation and expired sessions. Lint, type checking, builds, schema, email and Google tests passed.
 - No blockers. Next is Day 13 dashboard navigation.
 - Commit `feat: enforce workspace access checks`
+
+### 2027-01-01 — Day 13
+- Added a responsive dashboard sidebar, workspace picker, breadcrumbs, overview and membership directory. The URL preserves workspace and view across reloads.
+- Verified two-account membership filtering and revocation in local D1. Lint, schema tests, type checking, builds and Google tests passed.
+- Used synthetic workspaces in the built app to test switching and navigation at 375px, deep-link refresh, loading, empty and error states. No production fixtures or schema changes.
+- No blockers. Next is Day 14 settings.
+- Commit `feat: build dashboard navigation`

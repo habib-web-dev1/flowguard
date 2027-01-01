@@ -256,9 +256,9 @@ Daily log template
 
 ### Day 13 — Build dashboard navigation
 
-- [ ] Add the sidebar, workspace picker, breadcrumbs and loading, empty and error states.
-- [ ] Navigate on mobile and refresh a deep link.
-- [ ] Push after verification. Suggested commit `feat: build dashboard navigation`
+- [x] Add the sidebar, workspace picker, breadcrumbs and loading, empty and error states.
+- [x] Navigate on mobile and refresh a deep link.
+- [x] Push after verification. Suggested commit `feat: build dashboard navigation`
 
 ### Day 14 — Add settings
 

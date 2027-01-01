@@ -124,7 +124,7 @@ function App() {
   }
 
   if (location.pathname === '/account') return <Account />
-  if (/^\/dashboard(?:\/|$)/.test(location.pathname)) return <Dashboard />
+  if (/^\/dashboard(?:\/|$)/.test(location.pathname)) return <Dashboard dark={dark} toggle={toggle} />
   const Page = location.pathname === '/design-system' ? DesignSystem : Landing
   return <Page dark={dark} toggle={toggle} />
 }

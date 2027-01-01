@@ -288,9 +288,9 @@ Daily log template
 
 ### Day 18 — Prevent duplicate events
 
-- [ ] Validate payloads, enforce size limits and add a unique project and event ID constraint. Reject conflicting reuses.
-- [ ] Send the same event twice and confirm one stored row.
-- [ ] Push after verification. Suggested commit `feat: validate and deduplicate events`
+- [x] Validate payloads, enforce size limits and add a unique project and event ID constraint. Reject conflicting reuses.
+- [x] Send the same event twice and confirm one stored row.
+- [x] Push after verification. Suggested commit `feat: validate and deduplicate events`
 
 ### Day 19 — Browse event history
 

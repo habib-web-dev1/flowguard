@@ -74,6 +74,18 @@ export function workspaceProjects(binding: D1Database, workspaceId: string, user
     },
   }
 }
+
+// Only read the stored payload after a skipped insert, using the current key scope.
+export function existingEvent(binding: D1Database, digest: string, eventId: string) {
+  return connectDatabase(binding).get<{
+    name: string, referenceId: string, occurredAt: number, metadata: string
+  }>(sql`
+    SELECT e.name, e.reference_id AS referenceId, e.occurred_at AS occurredAt, e.metadata
+    FROM project_keys k JOIN projects p ON p.id = k.project_id
+    JOIN events e ON e.project_id = p.id AND e.event_id = ${eventId}
+    WHERE k.digest = ${digest} AND p.archived_at IS NULL`)
+}
+
 // Resolve the active project and write in one statement so revocation cannot race the insert.
 export function ingestEvent(binding: D1Database, digest: string,
   event: { eventId: string, name: string, referenceId: string, timestamp: string, metadata: object }) {

@@ -3,10 +3,10 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { getPlatformProxy } from 'wrangler'
 import console from 'node:console'
-import { inspect } from 'node:util'
+import { inspect, TextEncoder } from 'node:util'
 import app, { verifyProjectKey } from './dist/index.js'
 
-test('private workspace reads require a live session and current membership', async t => {
+test('workspace access, key lifecycle and project-scoped event ingestion', async t => {
   const proxy = await getPlatformProxy({ remoteBindings: false })
   t.after(() => proxy.dispose())
   const origin = 'http://localhost:8787'
@@ -103,17 +103,29 @@ test('private workspace reads require a live session and current membership', as
       eventId: 'pay-' + randomUUID(), name: 'payment.success', referenceId: 'demo-101',
       timestamp: '2026-12-30T10:00:00Z', metadata: { source: 'demo', amount: 42, test: true },
     }
-    const send = (key, body = sample) => app.request(origin + '/api/events', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', ...(key && { Authorization: 'Bearer ' + key }) },
-      body: JSON.stringify(body),
+    const sendRaw = (key, body, type = 'application/json') => app.request(origin + '/api/events', {
+      method: 'POST', headers: { 'Content-Type': type, ...(key && { Authorization: 'Bearer ' + key }) },
+      body,
     }, env)
+    const send = (key, body = sample) => sendRaw(key, JSON.stringify(body))
     assert.equal((await send(null)).status, 401)
     assert.equal((await send(firstKey, { ...sample, projectId: three.id })).status, 400)
     assert.equal((await send(firstKey, { ...sample, metadata: { nested: {} } })).status, 400)
     assert.equal((await send(firstKey, { ...sample, timestamp: 'invalid' })).status, 400)
+    assert.equal((await sendRaw(firstKey, '{')).status, 400)
+    assert.equal((await sendRaw(firstKey, JSON.stringify(sample), 'text/plain')).status, 415)
+    for (const invalid of [
+      { eventId: '' }, { name: 'a'.repeat(129) }, { referenceId: 'demo 101' },
+      { timestamp: '2026-12-30T10:00:00.0001Z' }, { timestamp: '2026-12-30T10:00:00' },
+      { metadata: { field: 'x'.repeat(257) } }, { metadata: { 'bad field': false } },
+      { metadata: Object.fromEntries(Array.from({ length: 11 }, (_, i) => ['k' + i, i])) },
+    ]) assert.equal((await send(firstKey, { ...sample, ...invalid })).status, 400)
     const accepted = await send(firstKey)
     assert.equal(accepted.status, 201)
     assert.deepEqual(await accepted.json(), { eventId: sample.eventId })
+    const retry = await send(firstKey)
+    assert.equal(retry.status, 200)
+    assert.deepEqual(await retry.json(), { eventId: sample.eventId, duplicate: true })
     const stored = await env.DB.prepare('SELECT * FROM events WHERE event_id = ?').bind(sample.eventId).all()
     assert.equal(stored.results.length, 1)
     const event = stored.results[0]
@@ -123,11 +135,31 @@ test('private workspace reads require a live session and current membership', as
     assert.equal(event.occurred_at, Date.parse(sample.timestamp))
     assert.ok(event.received_at > 0)
     assert.deepEqual(JSON.parse(event.metadata), sample.metadata)
+    assert.equal((await send(firstKey, {
+      ...sample, timestamp: '2026-12-30T11:00:00+01:00', metadata: { test: true, amount: 42, source: 'demo' },
+    })).status, 200)
+    for (const changes of [
+      { name: 'order.confirmed' }, { referenceId: 'demo-102' }, { timestamp: '2026-12-30T10:00:00.001Z' },
+      { metadata: {} }, { metadata: { ...sample.metadata, amount: '42' } },
+    ]) assert.equal((await send(firstKey, { ...sample, ...changes })).status, 409)
+    assert.deepEqual(await env.DB.prepare('SELECT * FROM events WHERE project_id=? AND event_id=?')
+      .bind(one.id, sample.eventId).first(), event)
     const fresh = () => ({ ...sample, eventId: randomUUID() })
+    const concurrent = fresh()
+    const responses = await Promise.all([send(firstKey, concurrent), send(firstKey, concurrent)])
+    assert.deepEqual(responses.map(r => r.status).sort(), [200, 201])
+    const otherKey = (await (await changeKey(owner, 'issue', 0, projects + '/' + two.id)).json()).key
+    assert.equal((await send(otherKey, { ...sample, name: 'order.confirmed' })).status, 201)
+    const padded = JSON.stringify({ ...fresh(), metadata: { city: '東京' } })
+    const boundary = padded + ' '.repeat(8192 - new TextEncoder().encode(padded).length)
+    assert.equal((await sendRaw(firstKey, boundary + ' ')).status, 413)
+    assert.equal((await sendRaw(firstKey, boundary)).status, 201)
     assert.deepEqual(await (await status()).json(), { active: true, version: 1 })
     assert.equal((await changeKey(owner, 'issue', 0)).status, 409)
     const rotated = (await (await changeKey(owner, 'rotate', 1)).json()).key
     assert.equal(await verify(firstKey), null)
+    assert.equal((await send(firstKey)).status, 401)
+    assert.equal((await send(rotated)).status, 200)
     assert.equal((await send(firstKey, fresh())).status, 401)
     assert.equal((await changeKey(owner, 'revoke', 1)).status, 409)
     assert.deepEqual(await verify(rotated), scope)

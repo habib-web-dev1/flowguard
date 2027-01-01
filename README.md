@@ -100,4 +100,16 @@ Send a server-side `POST /api/events` request with `Authorization: Bearer <proje
 
 Use an ISO 8601 timestamp with a timezone. Identifiers and names start with an ASCII letter or digit and allow letters, digits, dots, underscores, colons and hyphens up to 128 characters. Optional metadata accepts up to 10 flat fields. Field names start with a letter and allow letters, digits, underscores and hyphens up to 32 characters. Values may be booleans, numbers or strings up to 256 characters. The JSON body is limited to 8 KiB.
 
-A successful write returns HTTP 201 and the event ID. Reusing an ID in the same project returns 409. Missing or inactive keys return 401 for a valid payload. Run `npm.cmd run db:local` and `npm.cmd run test:access` to exercise the endpoint with synthetic data and check the stored project directly in local D1.
+Keep the event ID and timestamp stable across retries. Timestamps support up to three fractional digits. Each project has its own event IDs. The first accepted payload and receipt time stay unchanged.
+
+| Delivery | HTTP response |
+| --- | --- |
+| First delivery | 201 with the event ID |
+| Same event retried | 200 with the event ID and `duplicate: true` |
+| Same project and ID with a different name, reference, instant or metadata | 409 |
+| Missing or inactive key with a valid payload | 401 |
+| Invalid JSON or event fields | 400 |
+| Body over 8,192 bytes | 413 |
+| Unsupported content type | 415 |
+
+Metadata field order and equivalent timezone offsets do not affect matching. Omitted metadata matches an empty object. Run `npm.cmd run db:local` and `npm.cmd run test:access` to exercise the endpoint and verify stored rows in local D1.

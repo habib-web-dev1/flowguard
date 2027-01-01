@@ -1,7 +1,7 @@
 import { createAuth, googleCredentials, validCode, type Bindings } from './auth'
 import { generateKey, projectKeyDigest } from './keys'
-import { findKeyProject, ingestEvent, ownerKeys } from '@flowguard/database'
-import { eventInput, keyChange } from '@flowguard/shared'
+import { existingEvent, ingestEvent, ownerKeys } from '@flowguard/database'
+import { eventInput, keyChange, type EventInput } from '@flowguard/shared'
 import { accessibleWorkspaces, firstWorkspace, isDatabaseReady, renameWorkspace, updateDisplayName, workspaceProjects } from '@flowguard/database'
 import { bodyLimit } from 'hono/body-limit'
 import { HTTPException } from 'hono/http-exception'
@@ -121,7 +121,17 @@ app.post(keyRoute, sameOrigin, limit, async c => {
   return c.json({ active: !!issued, version: changed.version, key: issued?.key })
 })
 
-app.post('/api/events', bodyLimit({ maxSize: 8192 }), async c => {
+function sameMetadata(stored: string, incoming: EventInput['metadata']) {
+  const original: EventInput['metadata'] = JSON.parse(stored)
+  const keys = Object.keys(incoming)
+  return keys.length === Object.keys(original).length &&
+    keys.every(key => Object.hasOwn(original, key) && original[key] === incoming[key])
+}
+
+app.post('/api/events', bodyLimit({
+  maxSize: 8192,
+  onError: c => c.json({ message: 'Event exceeds 8192 bytes' }, 413),
+}), async c => {
   c.header('Cache-Control', 'no-store')
   const bearer = /^Bearer (\S+)$/i.exec(c.req.header('Authorization') ?? '')
   const hash = bearer && await projectKeyDigest(bearer[1])
@@ -132,10 +142,16 @@ app.post('/api/events', bodyLimit({ maxSize: 8192 }), async c => {
   }
   const parsed = eventInput.safeParse(await c.req.json().catch(() => null))
   if (!parsed.success) return c.json({ message: 'Invalid event' }, 400)
-  const saved = await ingestEvent(c.env.DB, hash, parsed.data)
+  const event = parsed.data
+  const saved = await ingestEvent(c.env.DB, hash, event)
   if (saved) return c.json(saved, 201)
-  if (!await findKeyProject(c.env.DB, hash)) return unauthorized()
-  return c.json({ message: 'Event ID already used' }, 409)
+  const original = await existingEvent(c.env.DB, hash, event.eventId)
+  if (!original) return unauthorized()
+  if (original.name !== event.name || original.referenceId !== event.referenceId ||
+      original.occurredAt !== Date.parse(event.timestamp) || !sameMetadata(original.metadata, event.metadata)) {
+    return c.json({ message: 'Event ID already used with different data' }, 409)
+  }
+  return c.json({ eventId: event.eventId, duplicate: true }, 200)
 })
 
 app.get('/api/health', (c) => c.json({ status: 'ok' } satisfies HealthResponse))

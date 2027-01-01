@@ -27,9 +27,13 @@ export const eventInput = z.strictObject({
   eventId: identifier,
   name: identifier,
   referenceId: identifier,
-  timestamp: z.iso.datetime({ offset: true }),
+  // D1 stores milliseconds. Reject finer precision instead of silently merging instants.
+  timestamp: z.iso.datetime({ offset: true }).refine(value =>
+    Number.isFinite(Date.parse(value)) && !/\.\d{4}/.test(value)),
   metadata: z.record(
     z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,31}$/),
     z.union([z.string().max(256), z.number(), z.boolean()]),
   ).refine(value => Object.keys(value).length <= 10).default({}),
 }).refine(value => !JSON.stringify(value).includes('fg_live_'))
+
+export type EventInput = z.infer<typeof eventInput>

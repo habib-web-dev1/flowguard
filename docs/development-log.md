@@ -114,3 +114,9 @@
 - Local D1 accepted a synthetic payment.success for demo-101. Verified the stored project, fields and metadata and rejected invalid inputs and inactive credentials. Lint, schema, access, email, Google, type checking, builds and Wrangler dry run passed.
 - Released [90fe1f9](https://github.com/habib-web-dev1/flowguard/commit/90fe1f9) with the one-time backup-first migration hook. Verified live health, readiness and 401 responses for missing and unknown keys. Removed the temporary hook. No production test data was added.
 - Roll back to 6156795 and retain the additive events table if necessary. See README for D1 recovery. No blockers. Next is Day 18 duplicate handling.
+
+### 2027-01-01 — Day 18
+- Used the existing project and event ID primary key from migration 0004. Matching retries return 200, conflicting reuses return 409 and neither changes the original record. No schema change.
+- Verified one stored row after two deliveries in local D1. Also tested concurrent retries, metadata order and types, equivalent timestamps, separate projects, inactive keys, malformed inputs and the 8,192-byte boundary.
+- Lint, schema, access, type checking, builds, Google tests and Wrangler dry run passed. No blockers. Next is Day 19 event history.
+- Commit `feat: validate and deduplicate events`

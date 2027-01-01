@@ -77,6 +77,53 @@ test('workspace access, key lifecycle and project-scoped event ingestion', async
     assert.deepEqual(choices.map(w => w.id), [id, second].sort())
     assert.equal((await (await read(other)).json()).role, 'viewer')
     const target = projects + '/' + one.id
+    await t.test('history boundaries, scoped filters and identical timestamps', async () => {
+      const path = '/' + id + '/projects/' + two.id + '/events'
+      const day = Date.parse('2026-12-01')
+      const date = 'from=2026-12-01&to=2026-12-01'
+      const history = async query => {
+        const response = await read(other, path + '?' + query)
+        assert.equal(response.status, 200)
+        assert.match(response.headers.get('cache-control'), /no-store/)
+        return response.json()
+      }
+      assert.equal((await read(null, path)).status, 401)
+      assert.equal((await read(owner, '/' + id + '/projects/' + three.id + '/events')).status, 404)
+      assert.deepEqual((await history('')).events, [])
+      for (const bad of ['cursor=bad', 'from=2026-02-30', 'from=2026-12-02&to=2026-12-01']) {
+        assert.equal((await read(owner, path + '?' + bad)).status, 400)
+      }
+      // Seed two full pages at midnight and one event just before the next day.
+      await sql(`WITH RECURSIVE seq(i) AS (SELECT 0 UNION ALL SELECT i+1 FROM seq WHERE i<52)
+        INSERT INTO events SELECT ?, printf('seed:%02d',i),
+          CASE WHEN i=51 THEN 'order.confirmed' ELSE 'payment.success' END,
+          CASE WHEN i<=25 THEN 'group-a' ELSE 'group-b' END,
+          ? + CASE i WHEN 0 THEN -1 WHEN 51 THEN 86399999 WHEN 52 THEN 86400000 ELSE 0 END,
+          ?, '{"private":"hidden"}' FROM seq`, two.id, day, day)
+      const first = await history(date)
+      assert.equal(first.project.id, two.id)
+      assert.equal(first.events.length, 25)
+      assert.deepEqual(Object.keys(first.events[0]).sort(), ['eventId', 'name', 'occurredAt', 'referenceId'])
+      const next = (query, page) => history(query + '&cursor=' + encodeURIComponent(page.next))
+      const middle = await next(date, first)
+      const last = await next(date, middle)
+      assert.equal(middle.events.length, 25)
+      assert.equal(last.events.length, 1)
+      assert.equal(last.next, null)
+      assert.deepEqual([...first.events, ...middle.events, ...last.events].map(row => row.eventId),
+        Array.from({ length: 51 }, (_, i) => 'seed:' + String(51 - i).padStart(2, '0')))
+      const exact = await history(date + '&referenceId=group-a')
+      assert.equal(exact.events.length, 25)
+      assert.equal(exact.next, null)
+      const search = date + '&name=PAYment'
+      const payments = await history(search)
+      const end = await next(search, payments)
+      assert.equal(end.events.length, 25)
+      assert.equal(end.next, null)
+      assert.equal((await history(date + '&name=confirm')).events.length, 1)
+      assert.equal((await history('name=%25')).events.length, 0)
+      await sql('DELETE FROM events WHERE project_id=?', two.id)
+    })
     const logs = []
     for (const method of ['debug', 'info', 'log', 'warn', 'error']) {
       t.mock.method(console, method, (...args) => logs.push(inspect(args)))
@@ -200,6 +247,7 @@ test('workspace access, key lifecycle and project-scoped event ingestion', async
     assert.equal((await listProjects(owner)).find(p => p.id === one.id).name, 'Renamed')
     assert.equal((await post(owner, target + '/archive')).status, 200)
     assert.equal(await verify(lastKey), null)
+    assert.equal((await read(owner, '/' + id + '/projects/' + one.id + '/events')).status, 404)
     assert.equal((await send(lastKey, fresh())).status, 401)
     assert.equal((await changeKey(owner, 'rotate', 4)).status, 409)
     assert.equal((await edit(owner, target, { name: 'Archived' })).status, 404)

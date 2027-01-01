@@ -114,6 +114,10 @@ export function Projects({ workspace }: { workspace?: WorkspaceAccess }) {
       {page.projects.map(project => <div key={project.id} className="flex flex-wrap items-center gap-3 py-4">
         <FolderKanban size={21} className="text-primary" />
         <h2 className="min-w-0 flex-[1_1_10rem] wrap-anywhere text-base">{project.name}</h2>
+        <a className="py-3 text-sm font-semibold text-primary hover:underline"
+          href={'/dashboard/' + encodeURIComponent(workspace!.id) + '?view=projects&project=' + encodeURIComponent(project.id)}>
+          Event history
+        </a>
         {writable && (archiving?.id === project.id
           ? <div className="w-full space-y-3">
               <p>Archive this project? Its record will be kept and hidden from active projects.</p>

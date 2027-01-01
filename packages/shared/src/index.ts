@@ -37,3 +37,17 @@ export const eventInput = z.strictObject({
 }).refine(value => !JSON.stringify(value).includes('fg_live_'))
 
 export type EventInput = z.infer<typeof eventInput>
+
+export const historyQuery = z.strictObject({
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+  name: z.string().trim().min(1).max(128).optional(),
+  referenceId: identifier.optional(),
+  cursor: z.string().regex(/^-?\d{1,15}:[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/).optional(),
+}).refine(q => !q.from || !q.to || q.from <= q.to)
+
+export type HistoryPage = {
+  project: Project
+  events: { eventId: string, name: string, referenceId: string, occurredAt: number }[]
+  next: string | null
+}

@@ -14,6 +14,13 @@ test('account and workspace constraints on an empty database', () => {
   run(readFileSync(new URL('./migrations/0002_projects.sql', import.meta.url), 'utf8'))
   run(readFileSync(new URL('./migrations/0003_project_keys.sql', import.meta.url), 'utf8'))
   run(readFileSync(new URL('./migrations/0004_events.sql', import.meta.url), 'utf8'))
+  run(readFileSync(new URL('./migrations/0005_event_history.sql', import.meta.url), 'utf8'))
+  for (const [filter, index] of [['', 'events_project_time_idx'], ["AND reference_id='demo-101'", 'events_project_reference_time_idx']]) {
+    const plan = db.prepare(`EXPLAIN QUERY PLAN SELECT event_id FROM events
+      WHERE project_id='p' ${filter} ORDER BY occurred_at DESC, event_id DESC LIMIT 26`).all()
+    assert.ok(plan.some(row => row.detail.includes(index)))
+    assert.ok(!plan.some(row => row.detail.includes('TEMP B-TREE')))
+  }
   run("INSERT INTO user(id,name,email,created_at,updated_at) VALUES ('a','A','a@example.org',1,1),('b','B','b@example.org',1,1)")
   reject("UPDATE user SET email='A@example.org' WHERE id='b'")
   run("INSERT INTO session(id,token,user_id,expires_at,created_at,updated_at) VALUES ('1','synthetic','b',2,1,1)")

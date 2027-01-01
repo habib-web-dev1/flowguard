@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm'
+import { desc, sql } from 'drizzle-orm'
 import { check, index, integer, primaryKey, sqliteTable, text, unique, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 const date = (name: string) => integer(name, { mode: 'timestamp_ms' })
@@ -114,4 +114,8 @@ export const events = sqliteTable('events', {
   occurredAt: date('occurred_at').notNull(),
   receivedAt: date('received_at').notNull(),
   metadata: text('metadata').notNull(),
-}, t => [primaryKey({ columns: [t.projectId, t.eventId] })])
+}, t => [
+  primaryKey({ columns: [t.projectId, t.eventId] }),
+  index('events_project_time_idx').on(t.projectId, desc(t.occurredAt), desc(t.eventId)),
+  index('events_project_reference_time_idx').on(t.projectId, t.referenceId, desc(t.occurredAt), desc(t.eventId)),
+])

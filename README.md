@@ -113,3 +113,9 @@ Keep the event ID and timestamp stable across retries. Timestamps support up to 
 | Unsupported content type | 415 |
 
 Metadata field order and equivalent timezone offsets do not affect matching. Omitted metadata matches an empty object. Run `npm.cmd run db:local` and `npm.cmd run test:access` to exercise the endpoint and verify stored rows in local D1.
+
+## Browse event history
+
+Open **Projects** and choose **Event history** for an active project. Search by part of an event name, ignoring case, or enter an exact reference ID. Both date boundaries include the full UTC day. Results show the event name, occurrence time, reference and event ID. Metadata stays out of the response.
+
+The authenticated dashboard uses `GET /api/workspaces/{workspaceId}/projects/{projectId}/events` with optional `from`, `to` (YYYY-MM-DD), `name`, `referenceId` and `cursor` parameters. Pages contain up to 25 events, newest first, with descending event ID as the tie-breaker. Pass the returned `next` value as the next cursor with the same filters. A null cursor marks the end.

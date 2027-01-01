@@ -6,6 +6,7 @@ import { Card } from './components/ui/card'
 import { Settings } from './settings'
 import { FolderKanban, Settings2 } from 'lucide-react'
 import { Projects } from './projects'
+import { EventHistory } from './event-history'
 
 function path(id?: string) {
   return id ? '/dashboard/' + encodeURIComponent(id) : '/dashboard'
@@ -14,7 +15,8 @@ function path(id?: string) {
 const directory = new URLSearchParams(location.search).get('view') === 'workspaces'
 const settings = new URLSearchParams(location.search).get('view') === 'settings'
 const projects = new URLSearchParams(location.search).get('view') === 'projects'
-const title = projects ? 'Projects' : settings ? 'Settings' : directory ? 'Workspaces' : 'Overview'
+const historyId = projects && new URLSearchParams(location.search).get('project')
+const title = historyId ? 'Event history' : projects ? 'Projects' : settings ? 'Settings' : directory ? 'Workspaces' : 'Overview'
 const requested = location.pathname.split('/')[2]
 const linkStyle = 'flex items-center gap-3 rounded-md px-3 py-3 font-medium hover:bg-muted aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary'
 
@@ -56,6 +58,7 @@ export function Dashboard({ dark, toggle }: { dark: boolean, toggle: () => void 
     if (!items) return <Card role="status" className="motion-safe:animate-pulse">Loading workspaces…</Card>
     if (settings) return <Settings workspace={selected} rename={name =>
       setItems(current => current?.map(w => w.id === selected?.id ? { ...w, name } : w))} />
+    if (historyId && selected) return <EventHistory workspaceId={selected.id} projectId={historyId} />
     if (projects && (selected || !items.length)) return <Projects key={selected?.id} workspace={selected} />
     if (!items.length) return <Card role="status" className="py-12 text-center">
       <Boxes className="mx-auto mb-4 text-primary" size={36} />

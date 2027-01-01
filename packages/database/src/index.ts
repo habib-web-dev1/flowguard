@@ -97,3 +97,29 @@ export function ingestEvent(binding: D1Database, digest: string,
     WHERE k.digest = ${digest} AND p.archived_at IS NULL
     ON CONFLICT(project_id, event_id) DO NOTHING RETURNING event_id AS eventId`)
 }
+export async function eventHistory(binding: D1Database, workspaceId: string, projectId: string,
+  filters: { from?: string, to?: string, name?: string, referenceId?: string, cursor?: string }) {
+  const db = connectDatabase(binding)
+  const project = await db.get<{ id: string, name: string }>(sql`
+    SELECT id, name FROM projects WHERE id = ${projectId} AND workspace_id = ${workspaceId}
+      AND archived_at IS NULL`)
+  if (!project) return null
+  const conditions = [sql`project_id = ${project.id}`]
+  if (filters.from) conditions.push(sql`occurred_at >= ${Date.parse(filters.from)}`)
+  if (filters.to) conditions.push(sql`occurred_at < ${Date.parse(filters.to) + 86400000}`)
+  if (filters.referenceId) conditions.push(sql`reference_id = ${filters.referenceId}`)
+  if (filters.name) conditions.push(sql`instr(lower(name), lower(${filters.name})) > 0`)
+  if (filters.cursor) {
+    const separator = filters.cursor.indexOf(':')
+    const time = Number(filters.cursor.slice(0, separator))
+    const id = filters.cursor.slice(separator + 1)
+    conditions.push(sql`(occurred_at, event_id) < (${time}, ${id})`)
+  }
+  const rows = await db.all<{ eventId: string, name: string, referenceId: string, occurredAt: number }>(sql`
+    SELECT event_id AS eventId, name, reference_id AS referenceId, occurred_at AS occurredAt
+    FROM events WHERE ${sql.join(conditions, sql` AND `)}
+    ORDER BY occurred_at DESC, event_id DESC LIMIT 26`)
+  const events = rows.slice(0, 25)
+  const last = events.at(-1)
+  return { project, events, next: last && rows.length > events.length ? `${last.occurredAt}:${last.eventId}` : null }
+}

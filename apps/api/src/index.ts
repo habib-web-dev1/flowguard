@@ -1,7 +1,7 @@
 import { createAuth, googleCredentials, validCode, type Bindings } from './auth'
 import { generateKey, projectKeyDigest } from './keys'
-import { existingEvent, ingestEvent, ownerKeys } from '@flowguard/database'
-import { eventInput, keyChange, type EventInput } from '@flowguard/shared'
+import { eventHistory, existingEvent, ingestEvent, ownerKeys } from '@flowguard/database'
+import { eventInput, historyQuery, keyChange, type EventInput, type HistoryPage } from '@flowguard/shared'
 import { accessibleWorkspaces, firstWorkspace, isDatabaseReady, renameWorkspace, updateDisplayName, workspaceProjects } from '@flowguard/database'
 import { bodyLimit } from 'hono/body-limit'
 import { HTTPException } from 'hono/http-exception'
@@ -72,6 +72,12 @@ app.post('/api/first-workspace', requireSession, sameOrigin, async c => {
 })
 
 const projects = '/api/workspaces/:workspaceId/projects'
+app.get(`${projects}/:id/events`, async c => {
+  const query = historyQuery.safeParse(c.req.query())
+  if (!query.success) return c.json({ message: 'Invalid event history filters' }, 400)
+  const page: HistoryPage | null = await eventHistory(c.env.DB, c.get('workspace').id, c.req.param('id'), query.data)
+  return page ? c.json(page) : c.notFound()
+})
 const canManage = createMiddleware<Api>(async (c, next) => {
   if (c.get('workspace').role === 'viewer') return c.json({ message: 'Read-only access' }, 403)
   await next()

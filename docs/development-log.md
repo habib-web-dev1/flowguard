@@ -102,3 +102,9 @@
 - Verified migration 0002 locally and on an empty schema. Local D1 tests covered cross-workspace isolation, viewer restrictions, edits and retention of unrelated projects after archive. Lint, type checking, builds, schema and Google checks passed.
 - Deployed [1658a12](https://github.com/habib-web-dev1/flowguard/commit/1658a12) with a one-time Workers Builds predeploy step for the D1 Time Travel bookmark, migration and column check. Verified the live bundle, readiness, health and signed-out project rejection. Removed the hook for routine deployments.
 - Previous working release b654379. For rollback, restore that Worker and leave the additive projects table intact. See README for D1 recovery. No blockers. Next is Day 16.
+
+### 2027-01-01 — Day 16
+- Added owner-only issuance, one-time display, rotation and revocation for one active ingestion key per project. D1 stores a digest and records each change through audit triggers.
+- Tested current, stale, revoked and archived credentials, project isolation, owner restrictions and absence of raw keys in captured application logs and audit data using local D1. Schema, lint, type checking, builds, Google tests and Wrangler dry run passed.
+- Released [05055f3](https://github.com/habib-web-dev1/flowguard/commit/05055f3) with a one-time backup-first D1 migration 0003 hook. Verified the live bundle, health, readiness and signed-out rejection without issuing production keys. Removed the hook.
+- Roll back to ccd1ec8 if necessary, retaining both additive tables. See README for D1 recovery. No blockers. Next is Day 17 event ingestion.

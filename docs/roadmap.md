@@ -276,9 +276,9 @@ Daily log template
 
 ### Day 16 — Issue project keys
 
-- [ ] Generate server-only ingestion keys, show each once, store hashes and support rotation and revocation.
-- [ ] Confirm revoked keys fail and logs contain no credentials.
-- [ ] Push after verification. Suggested commit `feat: manage scoped ingestion keys`
+- [x] Generate server-only ingestion keys, show each once, store hashes and support rotation and revocation.
+- [x] Confirm revoked keys fail and logs contain no credentials.
+- [x] Push after verification. Suggested commit `feat: manage scoped ingestion keys`
 
 ### Day 17 — Receive events
 

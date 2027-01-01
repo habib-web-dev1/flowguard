@@ -1,5 +1,5 @@
 import { createAuth, googleCredentials, validCode, type Bindings } from './auth'
-import { accessibleWorkspaces, isDatabaseReady, renameWorkspace, updateDisplayName } from '@flowguard/database'
+import { accessibleWorkspaces, firstWorkspace, isDatabaseReady, renameWorkspace, updateDisplayName, workspaceProjects } from '@flowguard/database'
 import { bodyLimit } from 'hono/body-limit'
 import { Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
@@ -38,25 +38,59 @@ app.use('/api/workspaces/:workspaceId/*', requireSession, requireWorkspace)
 app.get('/api/workspaces', c => c.json(c.get('workspace')))
 app.get('/api/workspaces/:workspaceId', c => c.json(c.get('workspace')))
 
-const validateName = createMiddleware<Api>(async (c, next) => {
+const sameOrigin = createMiddleware<Api>(async (c, next) => {
   if (c.req.header('Origin') !== c.env.BETTER_AUTH_URL || new URL(c.req.url).origin !== c.env.BETTER_AUTH_URL) {
     return c.json({ message: 'Invalid origin' }, 403)
   }
+  await next()
+})
+const validateName = createMiddleware<Api>(async (c, next) => {
   const result = nameUpdate.safeParse(await c.req.json().catch(() => null))
   if (!result.success) return c.json({ message: 'Invalid name' }, 400)
   c.set('name', result.data.name)
   await next()
 })
 const limit = bodyLimit({ maxSize: 2048 })
-app.patch('/api/profile', requireSession, limit, validateName, async c => {
+app.patch('/api/profile', requireSession, sameOrigin, limit, validateName, async c => {
   const updated = await updateDisplayName(c.env.DB, c.get('userId'), c.get('name'))
   return updated ? c.json(updated) : c.notFound()
 })
-app.patch('/api/workspaces/:workspaceId', limit, validateName, async c => {
+app.patch('/api/workspaces/:workspaceId', sameOrigin, limit, validateName, async c => {
   const workspace = c.get('workspace')
   if (workspace.role !== 'owner') return c.json({ message: 'Owner access required' }, 403)
   const updated = await renameWorkspace(c.env.DB, c.get('userId'), workspace.id, c.get('name'))
   return updated ? c.json(updated) : c.notFound()
+})
+
+app.post('/api/first-workspace', requireSession, sameOrigin, async c => {
+  const workspace = await firstWorkspace(c.env.DB, c.get('userId'))
+  return workspace ? c.json(workspace, 201) : c.json({ message: 'Workspace already available' }, 409)
+})
+
+const projects = '/api/workspaces/:workspaceId/projects'
+const canManage = createMiddleware<Api>(async (c, next) => {
+  if (c.get('workspace').role === 'viewer') return c.json({ message: 'Read-only access' }, 403)
+  await next()
+})
+app.get(projects, async c => {
+  const store = workspaceProjects(c.env.DB, c.get('workspace').id, c.get('userId'))
+  const rows = await store.list(c.req.query('after') ?? '')
+  return c.json({ projects: rows.slice(0, 50), next: rows.length > 50 ? rows[49].id : null })
+})
+app.post(projects, sameOrigin, canManage, limit, validateName, async c => {
+  const store = workspaceProjects(c.env.DB, c.get('workspace').id, c.get('userId'))
+  const row = await store.create(c.get('name'))
+  return row ? c.json(row, 201) : c.notFound()
+})
+app.patch(`${projects}/:id`, sameOrigin, canManage, limit, validateName, async c => {
+  const store = workspaceProjects(c.env.DB, c.get('workspace').id, c.get('userId'))
+  const row = await store.update(c.req.param('id'), c.get('name'))
+  return row ? c.json(row) : c.notFound()
+})
+app.post(`${projects}/:id/archive`, sameOrigin, canManage, async c => {
+  const store = workspaceProjects(c.env.DB, c.get('workspace').id, c.get('userId'))
+  const row = await store.update(c.req.param('id'))
+  return row ? c.json(row) : c.notFound()
 })
 
 app.get('/api/health', (c) => c.json({ status: 'ok' } satisfies HealthResponse))

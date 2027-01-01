@@ -4,7 +4,8 @@ import type { WorkspaceAccess } from '@flowguard/shared'
 import { Button } from './components/ui/button'
 import { Card } from './components/ui/card'
 import { Settings } from './settings'
-import { Settings2 } from 'lucide-react'
+import { FolderKanban, Settings2 } from 'lucide-react'
+import { Projects } from './projects'
 
 function path(id?: string) {
   return id ? '/dashboard/' + encodeURIComponent(id) : '/dashboard'
@@ -12,7 +13,8 @@ function path(id?: string) {
 
 const directory = new URLSearchParams(location.search).get('view') === 'workspaces'
 const settings = new URLSearchParams(location.search).get('view') === 'settings'
-const title = settings ? 'Settings' : directory ? 'Workspaces' : 'Overview'
+const projects = new URLSearchParams(location.search).get('view') === 'projects'
+const title = projects ? 'Projects' : settings ? 'Settings' : directory ? 'Workspaces' : 'Overview'
 const requested = location.pathname.split('/')[2]
 const linkStyle = 'flex items-center gap-3 rounded-md px-3 py-3 font-medium hover:bg-muted aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary'
 
@@ -54,11 +56,12 @@ export function Dashboard({ dark, toggle }: { dark: boolean, toggle: () => void 
     if (!items) return <Card role="status" className="motion-safe:animate-pulse">Loading workspaces…</Card>
     if (settings) return <Settings workspace={selected} rename={name =>
       setItems(current => current?.map(w => w.id === selected?.id ? { ...w, name } : w))} />
+    if (projects && (selected || !items.length)) return <Projects key={selected?.id} workspace={selected} />
     if (!items.length) return <Card role="status" className="py-12 text-center">
       <Boxes className="mx-auto mb-4 text-primary" size={36} />
       <h2>No workspaces yet</h2>
-      <p className="mt-2 text-muted-foreground">Ask a workspace owner for access or check your account.</p>
-      <Button asChild variant="outline" className="mt-6"><a href="/account">View account</a></Button>
+      <p className="mt-2 text-muted-foreground">Start your own workspace or ask a workspace owner for access.</p>
+      <Button asChild className="mt-6"><a href="/dashboard?view=projects">Get started with projects</a></Button>
     </Card>
     if (directory) return <Card className="divide-y p-2">
       {items.map(w => <a key={w.id} href={path(w.id)} className="flex items-center gap-3 rounded-md p-4 hover:bg-muted">
@@ -105,13 +108,14 @@ export function Dashboard({ dark, toggle }: { dark: boolean, toggle: () => void 
       <div id="dashboard-nav" className={(open ? 'block' : 'hidden') + ' space-y-6 p-4 text-sm md:block'}>
         <label className="block font-semibold">Workspace
           <select className="mt-2 h-11 w-full truncate rounded-md border border-input bg-card px-2 font-normal"
-            disabled={!items?.length} value={selected?.id ?? ''} onChange={e => location.assign(path(e.target.value) + (settings ? '?view=settings' : ''))}>
+            disabled={!items?.length} value={selected?.id ?? ''} onChange={e => location.assign(path(e.target.value) + (projects ? '?view=projects' : settings ? '?view=settings' : ''))}>
             {!selected && <option disabled value="">{items?.length ? 'Select workspace' : 'No workspace selected'}</option>}
             {items?.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
           </select>
         </label>
         <nav aria-label="Dashboard" className="space-y-1">
-          <a href={overview} aria-current={!directory && !settings ? 'page' : undefined} className={linkStyle}><LayoutDashboard size={18} />Overview</a>
+          <a href={overview} aria-current={title === 'Overview' ? 'page' : undefined} className={linkStyle}><LayoutDashboard size={18} />Overview</a>
+          <a href={overview + '?view=projects'} aria-current={projects ? 'page' : undefined} className={linkStyle}><FolderKanban size={18} />Projects</a>
           <a href={overview + '?view=workspaces'} aria-current={directory ? 'page' : undefined} className={linkStyle}><Boxes size={18} />Workspaces</a>
           <a href={overview + '?view=settings'} aria-current={settings ? 'page' : undefined} className={linkStyle}><Settings2 size={18} />Settings</a>
           <a href="/account" className={linkStyle}><CircleUserRound size={18} />Account</a>

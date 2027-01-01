@@ -72,3 +72,13 @@ export const memberships = sqliteTable('memberships', {
   uniqueIndex('membership_owner_idx').on(t.workspaceId).where(sql`${t.role} = 'owner'`),
   check('membership_role', sql`${t.role} in ('owner', 'editor', 'viewer')`),
 ])
+export const projects = sqliteTable('projects', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  ...timestamps(),
+  archivedAt: date('archived_at'),
+}, t => [
+  index('projects_workspace_active_idx').on(t.workspaceId, t.archivedAt, t.id),
+  check('project_name', sql`length(trim(${t.name})) between 1 and 80`),
+])

@@ -14,3 +14,5 @@ export type WorkspaceAccess = {
   name: string
   role: 'owner' | 'editor' | 'viewer'
 }
+export type Project = { id: string, name: string }
+export type ProjectPage = { projects: Project[], next: string | null }

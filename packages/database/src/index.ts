@@ -38,3 +38,38 @@ export async function isDatabaseReady(binding: D1Database) {
   const row = await db.get<{ ready: number }>(sql`SELECT 1 AS ready`)
   return row?.ready === 1
 }
+export function firstWorkspace(binding: D1Database, userId: string) {
+  const now = Date.now()
+  return connectDatabase(binding).get<{ id: string }>(sql`
+    INSERT INTO workspaces (id, name, owner_id, created_at, updated_at)
+    SELECT ${crypto.randomUUID()}, 'My workspace', ${userId}, ${now}, ${now}
+    WHERE NOT EXISTS (SELECT 1 FROM memberships WHERE user_id = ${userId})
+    RETURNING id`)
+}
+
+export function workspaceProjects(binding: D1Database, workspaceId: string, userId: string) {
+  const db = connectDatabase(binding)
+  const member = sql`SELECT 1 FROM memberships WHERE workspace_id = ${workspaceId} AND user_id = ${userId}`
+  const writable = sql`EXISTS (${member} AND role IN ('owner','editor'))`
+  const active = sql`workspace_id = ${workspaceId} AND archived_at IS NULL`
+  type Row = { id: string, name: string }
+  return {
+    list: (after: string) => db.all<Row>(sql`
+      SELECT id, name FROM projects WHERE ${active} AND id > ${after} AND EXISTS (${member})
+      ORDER BY id LIMIT 51`),
+    create(name: string) {
+      const now = Date.now()
+      return db.get<Row>(sql`
+        INSERT INTO projects (id, workspace_id, name, created_at, updated_at)
+        SELECT ${crypto.randomUUID()}, ${workspaceId}, ${name}, ${now}, ${now}
+        WHERE ${writable} RETURNING id, name`)
+    },
+    update(id: string, name?: string) {
+      const now = Date.now()
+      const change = name === undefined ? sql`archived_at = ${now}` : sql`name = ${name}`
+      return db.get<Row>(sql`
+        UPDATE projects SET ${change}, updated_at = ${now}
+        WHERE ${active} AND id = ${id} AND ${writable} RETURNING id, name`)
+    },
+  }
+}

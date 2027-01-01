@@ -21,10 +21,13 @@ test('Google redirect, cancellation, tester linking and session expiry', async t
   function cookies(response) {
     return response.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
   }
-  assert.deepEqual(await (await call('providers')).json(), { google: false })
+  assert.deepEqual(await (await call('providers')).json(), { google: false, googleInvites: false })
   assert.equal((await call('sign-in/social', {})).status, 404)
   env.GOOGLE_CLIENT_ID = 'sample.apps.googleusercontent.com'
   env.GOOGLE_CLIENT_SECRET = randomUUID()
+  assert.deepEqual(await (await call('providers')).json(), { google: true, googleInvites: false })
+  env.GOOGLE_TESTER_EMAIL = 'tester@example.com'
+  assert.deepEqual(await (await call('providers')).json(), { google: true, googleInvites: true })
   assert.equal((await call('link-social', {})).status, 401)
   const start = await call('sign-in/social', {})
   assert.equal(start.status, 200)

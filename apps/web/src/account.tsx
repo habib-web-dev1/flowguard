@@ -9,6 +9,7 @@ export function Account() {
   const [register, setRegister] = useState(false)
   const [busy, setBusy] = useState(true)
   const [google, setGoogle] = useState(false)
+  const [googleInvites, setGoogleInvites] = useState(false)
   const [error, setError] = useState(() => {
     const query = new URLSearchParams(location.search)
     if (query.get('google') !== 'failed') return ''
@@ -23,7 +24,10 @@ export function Account() {
   useEffect(() => {
     void fetch('/api/auth/providers')
       .then(response => response.json())
-      .then(data => setGoogle(data.google === true))
+      .then(data => {
+        setGoogle(data.google === true)
+        setGoogleInvites(data.googleInvites === true)
+      })
       .catch(() => setGoogle(false))
   }, [])
 
@@ -134,7 +138,9 @@ export function Account() {
             </Button>
             <p className="text-muted-foreground">
               {email ? 'Choose the Google account with this email address.'
-                : 'Invited Google testers can sign in directly. Already registered by email? Sign in with your password first to link Google.'}
+                : googleInvites
+                  ? 'Invited Google testers can sign in directly. Already registered by email? Sign in with your password first to link Google.'
+                  : 'First time? Sign in with your email and password to link Google.'}
             </p>
           </>}
         </form>

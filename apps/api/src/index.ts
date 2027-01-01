@@ -21,7 +21,8 @@ app.get('/api/ready', async (c) => {
 
 app.get('/api/auth/providers', c => {
   c.header('Cache-Control', 'no-store')
-  return c.json({ google: Boolean(c.env && googleCredentials(c.env)) })
+  const google = Boolean(c.env && googleCredentials(c.env))
+  return c.json({ google, googleInvites: google && Boolean(c.env.GOOGLE_TESTER_EMAIL?.trim()) })
 })
 
 const social = '/api/auth/sign-in/social'

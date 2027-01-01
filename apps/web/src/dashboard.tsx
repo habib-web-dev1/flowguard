@@ -3,13 +3,16 @@ import { ArrowRight, Boxes, ChevronRight, CircleUserRound, LayoutDashboard, Menu
 import type { WorkspaceAccess } from '@flowguard/shared'
 import { Button } from './components/ui/button'
 import { Card } from './components/ui/card'
+import { Settings } from './settings'
+import { Settings2 } from 'lucide-react'
 
 function path(id?: string) {
   return id ? '/dashboard/' + encodeURIComponent(id) : '/dashboard'
 }
 
 const directory = new URLSearchParams(location.search).get('view') === 'workspaces'
-const title = directory ? 'Workspaces' : 'Overview'
+const settings = new URLSearchParams(location.search).get('view') === 'settings'
+const title = settings ? 'Settings' : directory ? 'Workspaces' : 'Overview'
 const requested = location.pathname.split('/')[2]
 const linkStyle = 'flex items-center gap-3 rounded-md px-3 py-3 font-medium hover:bg-muted aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary'
 
@@ -49,6 +52,8 @@ export function Dashboard({ dark, toggle }: { dark: boolean, toggle: () => void 
       <Button onClick={() => location.reload()}>Try again</Button>
     </Card>
     if (!items) return <Card role="status" className="motion-safe:animate-pulse">Loading workspaces…</Card>
+    if (settings) return <Settings workspace={selected} rename={name =>
+      setItems(current => current?.map(w => w.id === selected?.id ? { ...w, name } : w))} />
     if (!items.length) return <Card role="status" className="py-12 text-center">
       <Boxes className="mx-auto mb-4 text-primary" size={36} />
       <h2>No workspaces yet</h2>
@@ -100,14 +105,15 @@ export function Dashboard({ dark, toggle }: { dark: boolean, toggle: () => void 
       <div id="dashboard-nav" className={(open ? 'block' : 'hidden') + ' space-y-6 p-4 text-sm md:block'}>
         <label className="block font-semibold">Workspace
           <select className="mt-2 h-11 w-full truncate rounded-md border border-input bg-card px-2 font-normal"
-            disabled={!items?.length} value={selected?.id ?? ''} onChange={e => location.assign(path(e.target.value))}>
+            disabled={!items?.length} value={selected?.id ?? ''} onChange={e => location.assign(path(e.target.value) + (settings ? '?view=settings' : ''))}>
             {!selected && <option disabled value="">{items?.length ? 'Select workspace' : 'No workspace selected'}</option>}
             {items?.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
           </select>
         </label>
         <nav aria-label="Dashboard" className="space-y-1">
-          <a href={overview} aria-current={!directory ? 'page' : undefined} className={linkStyle}><LayoutDashboard size={18} />Overview</a>
+          <a href={overview} aria-current={!directory && !settings ? 'page' : undefined} className={linkStyle}><LayoutDashboard size={18} />Overview</a>
           <a href={overview + '?view=workspaces'} aria-current={directory ? 'page' : undefined} className={linkStyle}><Boxes size={18} />Workspaces</a>
+          <a href={overview + '?view=settings'} aria-current={settings ? 'page' : undefined} className={linkStyle}><Settings2 size={18} />Settings</a>
           <a href="/account" className={linkStyle}><CircleUserRound size={18} />Account</a>
         </nav>
       </div>

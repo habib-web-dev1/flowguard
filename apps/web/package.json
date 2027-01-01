@@ -16,6 +16,7 @@
     "lucide-react": "^1.97.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "react-hook-form": "^7.95.0",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5"
   },

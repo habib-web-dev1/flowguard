@@ -1,3 +1,10 @@
+import { z } from 'zod'
+
+export const nameUpdate = z.strictObject({
+  name: z.string().trim().min(1, 'Enter a name.').max(80, 'Use 80 characters or fewer.')
+    .regex(/^[^\p{Cc}]*$/u, 'Use a single line of text.'),
+})
+
 export type HealthResponse = {
   status: 'ok'
 }

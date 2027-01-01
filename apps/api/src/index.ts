@@ -1,13 +1,14 @@
 import { createAuth, googleCredentials, validCode, type Bindings } from './auth'
-import { accessibleWorkspaces, isDatabaseReady } from '@flowguard/database'
+import { accessibleWorkspaces, isDatabaseReady, renameWorkspace, updateDisplayName } from '@flowguard/database'
+import { bodyLimit } from 'hono/body-limit'
 import { Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
-import type { HealthResponse, WorkspaceAccess } from '@flowguard/shared'
+import { nameUpdate, type HealthResponse, type WorkspaceAccess } from '@flowguard/shared'
 
-type Api = { Bindings: Bindings, Variables: { workspace: WorkspaceAccess } }
+type Api = { Bindings: Bindings, Variables: { workspace: WorkspaceAccess, userId: string, name: string } }
 const app = new Hono<Api>()
 
-const requireWorkspace = createMiddleware<Api>(async (c, next) => {
+const requireSession = createMiddleware<Api>(async (c, next) => {
   c.header('Cache-Control', 'private, no-store')
   const env = c.env
   if (!env?.DB || !env.BETTER_AUTH_SECRET || !env.BETTER_AUTH_URL) {
@@ -15,9 +16,14 @@ const requireWorkspace = createMiddleware<Api>(async (c, next) => {
   }
   const session = await createAuth(env).api.getSession({ headers: c.req.raw.headers })
   if (!session) return c.json({ message: 'Sign in required' }, 401)
+  c.set('userId', session.user.id)
+  await next()
+})
+
+const requireWorkspace = createMiddleware<Api>(async (c, next) => {
   const id = c.req.path === '/api/workspaces' ? undefined : c.req.param('workspaceId')
   if (id === undefined && c.req.path !== '/api/workspaces') return c.notFound()
-  const query = accessibleWorkspaces(env.DB, session.user.id, id)
+  const query = accessibleWorkspaces(c.env.DB, c.get('userId'), id)
   if (id === undefined && c.req.method === 'GET' && c.req.query('list') === '1') {
     return c.json(await query.all())
   }
@@ -27,10 +33,31 @@ const requireWorkspace = createMiddleware<Api>(async (c, next) => {
   await next()
 })
 
-app.use('/api/workspaces', requireWorkspace)
-app.use('/api/workspaces/:workspaceId/*', requireWorkspace)
+app.use('/api/workspaces', requireSession, requireWorkspace)
+app.use('/api/workspaces/:workspaceId/*', requireSession, requireWorkspace)
 app.get('/api/workspaces', c => c.json(c.get('workspace')))
 app.get('/api/workspaces/:workspaceId', c => c.json(c.get('workspace')))
+
+const validateName = createMiddleware<Api>(async (c, next) => {
+  if (c.req.header('Origin') !== c.env.BETTER_AUTH_URL || new URL(c.req.url).origin !== c.env.BETTER_AUTH_URL) {
+    return c.json({ message: 'Invalid origin' }, 403)
+  }
+  const result = nameUpdate.safeParse(await c.req.json().catch(() => null))
+  if (!result.success) return c.json({ message: 'Invalid name' }, 400)
+  c.set('name', result.data.name)
+  await next()
+})
+const limit = bodyLimit({ maxSize: 2048 })
+app.patch('/api/profile', requireSession, limit, validateName, async c => {
+  const updated = await updateDisplayName(c.env.DB, c.get('userId'), c.get('name'))
+  return updated ? c.json(updated) : c.notFound()
+})
+app.patch('/api/workspaces/:workspaceId', limit, validateName, async c => {
+  const workspace = c.get('workspace')
+  if (workspace.role !== 'owner') return c.json({ message: 'Owner access required' }, 403)
+  const updated = await renameWorkspace(c.env.DB, c.get('userId'), workspace.id, c.get('name'))
+  return updated ? c.json(updated) : c.notFound()
+})
 
 app.get('/api/health', (c) => c.json({ status: 'ok' } satisfies HealthResponse))
 

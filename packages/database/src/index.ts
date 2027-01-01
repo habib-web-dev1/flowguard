@@ -20,6 +20,19 @@ export function accessibleWorkspaces(binding: D1Database, userId: string, id?: s
     .orderBy(memberships.workspaceId)
 }
 
+export function updateDisplayName(binding: D1Database, userId: string, name: string) {
+  const { user } = schema
+  return connectDatabase(binding).update(user).set({ name, updatedAt: new Date() })
+    .where(eq(user.id, userId)).returning({ name: user.name }).get()
+}
+
+export function renameWorkspace(binding: D1Database, userId: string, id: string, name: string) {
+  const { workspaces } = schema
+  return connectDatabase(binding).update(workspaces).set({ name, updatedAt: new Date() })
+    .where(and(eq(workspaces.id, id), eq(workspaces.ownerId, userId)))
+    .returning({ name: workspaces.name }).get()
+}
+
 export async function isDatabaseReady(binding: D1Database) {
   const db = connectDatabase(binding)
   const row = await db.get<{ ready: number }>(sql`SELECT 1 AS ready`)

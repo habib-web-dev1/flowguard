@@ -262,9 +262,9 @@ Daily log template
 
 ### Day 14 — Add settings
 
-- [ ] Let users edit their profile and owners rename workspaces. Validate input with Zod and React Hook Form.
-- [ ] Confirm persistence and reject unauthorized edits.
-- [ ] Push after verification. Suggested commit `feat: add profile and workspace settings`
+- [x] Let users edit their profile and owners rename workspaces. Validate input with Zod and React Hook Form.
+- [x] Confirm persistence and reject unauthorized edits.
+- [x] Push after verification. Suggested commit `feat: add profile and workspace settings`
 
 ## Week 3 — Event monitoring
 

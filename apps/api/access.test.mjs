@@ -24,6 +24,12 @@ test('private workspace reads require a live session and current membership', as
   const other = await register()
   const id = randomUUID()
   const second = randomUUID()
+  const edit = (account, route, body, source = origin) => app.request(origin + '/api/' + route, {
+    method: 'PATCH', headers: { cookie: account?.cookie ?? '', origin: source, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }, env)
+  const profile = async account => (await (await app.request(origin + '/api/auth/get-session',
+    { headers: { cookie: account.cookie } }, env)).json()).user
   const read = (account, path = '/' + id) => app.request(origin + '/api/workspaces' + path,
     { headers: { cookie: account?.cookie ?? '' } }, env)
   try {
@@ -47,11 +53,30 @@ test('private workspace reads require a live session and current membership', as
     const choices = await (await read(other, list)).json()
     assert.deepEqual(choices.map(w => w.id), [id, second].sort())
     assert.equal((await (await read(other)).json()).role, 'viewer')
+    const route = 'workspaces/' + id
+    const change = { name: '  Updated  ' }
+    for (const target of ['profile', route]) {
+      assert.equal((await edit(null, target, change)).status, 401)
+      assert.equal((await edit(owner, target, change, 'https://example.invalid')).status, 403)
+      for (const bad of [{ name: ' ' }, { name: 'a'.repeat(81) }, { ...change, userId: other.id }]) {
+        assert.equal((await edit(owner, target, bad)).status, 400)
+      }
+      assert.equal((await edit(owner, target, change)).status, 200)
+    }
+    assert.equal((await profile(owner)).name, 'Updated')
+    assert.equal((await profile(other)).name, 'Test')
+    const deniedEdit = () => edit(other, route, { name: 'Not allowed' })
+    assert.equal((await deniedEdit()).status, 403)
+    await sql("UPDATE memberships SET role = 'editor' WHERE user_id = ? AND workspace_id = ?", other.id, id)
+    assert.equal((await deniedEdit()).status, 403)
     await sql('DELETE FROM memberships WHERE user_id = ? AND workspace_id = ?', other.id, id)
     assert.deepEqual(await (await read(other, list)).json(), [{ id: second, name: 'Other', role: 'owner' }])
     assert.equal((await read(other)).status, 404)
+    assert.equal((await deniedEdit()).status, 404)
+    assert.equal((await (await read(owner)).json()).name, 'Updated')
     await sql('UPDATE session SET expires_at = 1 WHERE user_id = ?', owner.id)
     assert.equal((await read(owner)).status, 401)
+    assert.equal((await edit(owner, route, change)).status, 401)
   } finally {
     await sql('DELETE FROM workspaces WHERE id IN (?, ?)', id, second)
     await sql('DELETE FROM user WHERE id IN (?, ?)', owner.id, other.id)

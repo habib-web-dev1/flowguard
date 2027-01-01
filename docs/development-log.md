@@ -90,3 +90,9 @@
 - Used synthetic workspaces in the built app to test switching and navigation at 375px, deep-link refresh, loading, empty and error states. No production fixtures or schema changes.
 - No blockers. Next is Day 14 settings.
 - Commit `feat: build dashboard navigation`
+
+### 2027-01-01 — Day 14
+- Added dashboard settings for personal display names and owner-only workspace names. React Hook Form and shared Zod validation enforce nonblank names up to 80 characters. Sign-in email remains read-only.
+- Verified blank input feedback and both saves after a browser reload with local D1. Tested profile isolation, invalid payloads, cross-origin requests, expired sessions, and denied viewer, editor and nonmember edits.
+- Lint, type checking, builds, schema, access and Google checks passed. No migration or blockers. Next is Day 15.
+- Commit `feat: add profile and workspace settings`

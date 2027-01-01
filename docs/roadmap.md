@@ -294,9 +294,9 @@ Daily log template
 
 ### Day 19 — Browse event history
 
-- [ ] Index project, reference and time fields. Add cursor pagination, date filters and name search.
-- [ ] Check page boundaries using seeded events.
-- [ ] Push after verification. Suggested commit `feat: filter and paginate event history`
+- [x] Index project, reference and time fields. Add cursor pagination, date filters and name search.
+- [x] Check page boundaries using seeded events.
+- [x] Push after verification. Suggested commit `feat: filter and paginate event history`
 
 ### Day 20 — Refresh the feed
 

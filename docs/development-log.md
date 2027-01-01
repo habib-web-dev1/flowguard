@@ -120,3 +120,9 @@
 - Verified one stored row after two deliveries in local D1. Also tested concurrent retries, metadata order and types, equivalent timestamps, separate projects, inactive keys, malformed inputs and the 8,192-byte boundary.
 - Lint, schema, access, type checking, builds, Google tests and Wrangler dry run passed. No blockers. Next is Day 19 event history.
 - Commit `feat: validate and deduplicate events`
+
+### 2027-01-01 — Day 19
+- Added event history for active projects with UTC day ranges, exact references, case-insensitive name search and 25-row cursor pages. Responses exclude metadata.
+- Verified both migration 0005 indexes with query plans. Seeded 53 local D1 events and confirmed 51 in-range events across pages of 25, 25 and 1, including 50 equal timestamps. Tested exact page boundaries, invalid filters and access restrictions.
+- Lint, schema, access, email, Google, type checking, builds and Wrangler dry run passed. Released [1b21231](https://github.com/habib-web-dev1/flowguard/commit/1b21231) with the backup-first index rollout. Verified the live bundle, signed-out rejection, health and readiness. Removed the temporary hook.
+- For rollback, restore Worker 37ce7c8 and retain the compatible indexes. See README for D1 recovery. No blockers. Next is Day 20.

@@ -70,6 +70,8 @@ Use a Google OAuth web client with these exact redirect URIs for the correspondi
 
 Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in ignored `.dev.vars` for local use and in Cloudflare Worker secrets for production. Without both values, Google stays disabled and email login works independently.
 
-Sign in with your invited email account, choose **Link Google account** and select the same email address. Sign out and choose **Sign in with Google**. Google cannot create accounts or automatically link matching addresses. If you cancel, return to the account form and retry or use email.
+For direct first-time Google sign-in, set the private Worker secret `GOOGLE_TESTER_EMAIL` to the invited tester address. Only a verified Google address matching that value can create a new Google account in FlowGuard. Removing the setting closes new registrations without revoking existing accounts.
+
+For an existing email account, sign in with your password, choose **Link Google account** and select the same email address. Sign out and choose **Sign in with Google**. Matching email addresses are never automatically linked. If you cancel, return to the account form and retry or use email.
 
 After local D1 setup, run `npm.cmd run test:google` from the root. It uses synthetic OAuth settings to check the redirect, cancellation and expiry locally. A successful Google consent flow must also be verified with a configured test user.

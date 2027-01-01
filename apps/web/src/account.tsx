@@ -12,6 +12,9 @@ export function Account() {
   const [error, setError] = useState(() => {
     const query = new URLSearchParams(location.search)
     if (query.get('google') !== 'failed') return ''
+    if (['signup_disabled', 'unable_to_create_user'].includes(query.get('error') ?? '')) {
+      return 'Use your invited Google address or register with your demo tester code.'
+    }
     return query.get('error') === 'access_denied'
       ? 'Google sign-in was cancelled.'
       : 'Google sign-in failed. Sign in with email and link the same Google address first.'
@@ -131,7 +134,7 @@ export function Account() {
             </Button>
             <p className="text-muted-foreground">
               {email ? 'Choose the Google account with this email address.'
-                : 'First time? Sign in with email to link your Google account.'}
+                : 'Invited Google testers can sign in directly. Already registered by email? Sign in with your password first to link Google.'}
             </p>
           </>}
         </form>

@@ -67,7 +67,8 @@ app.on(['GET', 'POST'], [
       }))
     }
   }
-  return createAuth(env).handler(c.req.raw)
+  return createAuth(env, url.pathname === signup).handler(c.req.raw)
 })
 
+export { isInvitedGoogleUser } from './auth'
 export default app

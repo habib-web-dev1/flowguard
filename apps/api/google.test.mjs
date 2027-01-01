@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { URL } from 'node:url'
 import test from 'node:test'
 import { getPlatformProxy } from 'wrangler'
-import app from './dist/index.js'
+import app, { isInvitedGoogleUser } from './dist/index.js'
 
 test('Google redirect, cancellation, tester linking and session expiry', async t => {
   const proxy = await getPlatformProxy({ remoteBindings: false })
@@ -49,4 +49,13 @@ test('Google redirect, cancellation, tester linking and session expiry', async t
   await env.DB.prepare('UPDATE session SET expires_at = 1 WHERE id = ?').bind(session.id).run()
   assert.equal(await (await call('get-session')).json(), null)
   assert.equal((await call('link-social', {})).status, 401)
+})
+
+test('only an explicitly invited verified Google email may register', () => {
+  const address = 'tester@example.invalid'
+  assert.equal(isInvitedGoogleUser(address, true), false)
+  assert.equal(isInvitedGoogleUser(address, true, ' '), false)
+  assert.equal(isInvitedGoogleUser(address, false, address), false)
+  assert.equal(isInvitedGoogleUser(address, true, 'other@example.invalid'), false)
+  assert.equal(isInvitedGoogleUser(address, true, address.toUpperCase()), true)
 })

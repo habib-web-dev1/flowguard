@@ -1,7 +1,7 @@
 import { createAuth, googleCredentials, validCode, type Bindings } from './auth'
 import { generateKey, projectKeyDigest } from './keys'
 import { eventHistory, existingEvent, ingestEvent, ownerKeys } from '@flowguard/database'
-import { eventInput, historyQuery, keyChange, type EventInput, type HistoryPage } from '@flowguard/shared'
+import { eventInput, historyQuery, timelineQuery, keyChange, type EventInput, type HistoryPage, type TimelinePage } from '@flowguard/shared'
 import { accessibleWorkspaces, firstWorkspace, isDatabaseReady, renameWorkspace, updateDisplayName, workspaceProjects } from '@flowguard/database'
 import { bodyLimit } from 'hono/body-limit'
 import { HTTPException } from 'hono/http-exception'
@@ -72,6 +72,17 @@ app.post('/api/first-workspace', requireSession, sameOrigin, async c => {
 })
 
 const projects = '/api/workspaces/:workspaceId/projects'
+app.get(`${projects}/:id/timeline`, async c => {
+  const query = timelineQuery.safeParse(c.req.query())
+  if (!query.success) return c.json({ message: 'Invalid timeline reference or cursor' }, 400)
+  const page = await eventHistory(c.env.DB, c.get('workspace').id, c.req.param('id'), query.data, 'oldest')
+  if (!page) return c.notFound()
+  return c.json({
+    project: page.project,
+    events: page.events.map(({ name, occurredAt }) => ({ name, occurredAt })),
+    next: page.next,
+  } satisfies TimelinePage)
+})
 app.get(`${projects}/:id/events`, async c => {
   const query = historyQuery.safeParse(c.req.query())
   if (!query.success) return c.json({ message: 'Invalid event history filters' }, 400)

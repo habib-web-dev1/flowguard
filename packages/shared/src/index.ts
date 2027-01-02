@@ -38,16 +38,22 @@ export const eventInput = z.strictObject({
 
 export type EventInput = z.infer<typeof eventInput>
 
+const eventCursor = z.string().regex(/^-?\d{1,15}:[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/).optional()
+export const timelineQuery = z.strictObject({ referenceId: identifier, cursor: eventCursor })
 export const historyQuery = z.strictObject({
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
   name: z.string().trim().min(1).max(128).optional(),
   referenceId: identifier.optional(),
-  cursor: z.string().regex(/^-?\d{1,15}:[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/).optional(),
+  cursor: eventCursor,
 }).refine(q => !q.from || !q.to || q.from <= q.to)
 
 export type HistoryPage = {
   project: Project
   events: { eventId: string, name: string, referenceId: string, occurredAt: number }[]
   next: string | null
+}
+
+export type TimelinePage = Omit<HistoryPage, 'events'> & {
+  events: Pick<HistoryPage['events'][number], 'name' | 'occurredAt'>[]
 }

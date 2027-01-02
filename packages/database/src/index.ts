@@ -98,7 +98,8 @@ export function ingestEvent(binding: D1Database, digest: string,
     ON CONFLICT(project_id, event_id) DO NOTHING RETURNING event_id AS eventId`)
 }
 export async function eventHistory(binding: D1Database, workspaceId: string, projectId: string,
-  filters: { from?: string, to?: string, name?: string, referenceId?: string, cursor?: string }) {
+  filters: { from?: string, to?: string, name?: string, referenceId?: string, cursor?: string },
+  order: 'newest' | 'oldest' = 'newest') {
   const db = connectDatabase(binding)
   const project = await db.get<{ id: string, name: string }>(sql`
     SELECT id, name FROM projects WHERE id = ${projectId} AND workspace_id = ${workspaceId}
@@ -113,12 +114,14 @@ export async function eventHistory(binding: D1Database, workspaceId: string, pro
     const separator = filters.cursor.indexOf(':')
     const time = Number(filters.cursor.slice(0, separator))
     const id = filters.cursor.slice(separator + 1)
-    conditions.push(sql`(occurred_at, event_id) < (${time}, ${id})`)
+    const comparison = order === 'oldest' ? sql`>` : sql`<`
+    conditions.push(sql`(occurred_at, event_id) ${comparison} (${time}, ${id})`)
   }
+  const sort = order === 'oldest' ? sql`occurred_at ASC, event_id ASC` : sql`occurred_at DESC, event_id DESC`
   const rows = await db.all<{ eventId: string, name: string, referenceId: string, occurredAt: number }>(sql`
     SELECT event_id AS eventId, name, reference_id AS referenceId, occurred_at AS occurredAt
     FROM events WHERE ${sql.join(conditions, sql` AND `)}
-    ORDER BY occurred_at DESC, event_id DESC LIMIT 26`)
+    ORDER BY ${sort} LIMIT 26`)
   const events = rows.slice(0, 25)
   const last = events.at(-1)
   return { project, events, next: last && rows.length > events.length ? `${last.occurredAt}:${last.eventId}` : null }

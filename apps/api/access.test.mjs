@@ -77,6 +77,27 @@ test('workspace access, key lifecycle and project-scoped event ingestion', async
     assert.deepEqual(choices.map(w => w.id), [id, second].sort())
     assert.equal((await (await read(other)).json()).role, 'viewer')
     const target = projects + '/' + one.id
+    await t.test('transaction timeline isolates identical references and omits private details', async () => {
+      const timeline = (project, query = 'referenceId=demo-101', user = other) =>
+        read(user, '/' + id + '/projects/' + project.id + '/timeline?' + query)
+      await sql(`INSERT INTO events VALUES
+        (?, 'private-order', 'order.confirmed', 'demo-101', 2000, 1, '{"private":"secret"}'),
+        (?, 'private-payment', 'payment.success', 'demo-101', 1000, 2, '{}'),
+        (?, 'different', 'unrelated', 'demo-102', 1500, 3, '{}'),
+        (?, 'private-order', 'payment.failed', 'demo-101', 3000, 4, '{}')`,
+      one.id, one.id, one.id, two.id)
+      const first = await timeline(one)
+      assert.equal(first.status, 200)
+      assert.match(first.headers.get('cache-control'), /no-store/)
+      assert.deepEqual(await first.json(), { project: one, next: null, events: [
+        { name: 'payment.success', occurredAt: 1000 }, { name: 'order.confirmed', occurredAt: 2000 },
+      ] })
+      assert.deepEqual((await (await timeline(two)).json()).events, [{ name: 'payment.failed', occurredAt: 3000 }])
+      assert.equal((await timeline(three)).status, 404)
+      assert.equal((await timeline(one, '')).status, 400)
+      assert.equal((await timeline(one, 'referenceId=demo-101', null)).status, 401)
+      await sql('DELETE FROM events WHERE project_id IN (?, ?)', one.id, two.id)
+    })
     await t.test('history boundaries, scoped filters and identical timestamps', async () => {
       const path = '/' + id + '/projects/' + two.id + '/events'
       const day = Date.parse('2026-12-01')
@@ -101,6 +122,13 @@ test('workspace access, key lifecycle and project-scoped event ingestion', async
           ? + CASE i WHEN 0 THEN -1 WHEN 51 THEN 86399999 WHEN 52 THEN 86400000 ELSE 0 END,
           ?, '{"private":"hidden"}' FROM seq`, two.id, day, day)
       const first = await history(date)
+      const trace = '/' + id + '/projects/' + two.id + '/timeline?referenceId=group-a'
+      const early = await (await read(other, trace)).json()
+      assert.equal(early.events.length, 25)
+      assert.equal(early.events[0].occurredAt, day - 1)
+      const later = await (await read(other, trace + '&cursor=' + encodeURIComponent(early.next))).json()
+      assert.equal(later.events.length, 1)
+      assert.equal(later.next, null)
       assert.equal(first.project.id, two.id)
       assert.equal(first.events.length, 25)
       assert.deepEqual(Object.keys(first.events[0]).sort(), ['eventId', 'name', 'occurredAt', 'referenceId'])

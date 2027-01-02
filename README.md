@@ -125,3 +125,9 @@ The authenticated dashboard uses `GET /api/workspaces/{workspaceId}/projects/{pr
 Event history refreshes the current page every 15 seconds while the tab is visible. Switching back to the tab triggers a fresh request. Use **Refresh** to fetch sooner without changing filters or pagination. The UTC timestamp shows the last successful fetch for the current view. New events appear on the first page when they match the filters and sort ahead of the current results.
 
 Run `npm.cmd run test:feed` to verify polling, hidden-tab pause, resume and manual refresh with simulated browser visibility.
+
+## Trace a transaction
+
+In **Projects → Event history**, choose **Trace transaction** on an event. The timeline shows events from the same project with that exact reference, including matches outside the current date and name filters. Events appear oldest first in UTC. Select **Show later events** for the next 25 entries or **Back to events** to return to the filtered feed.
+
+Timeline entries contain the event name and occurrence time only. Metadata stays out of the response. The pagination cursor includes the last event ID to break timestamp ties.

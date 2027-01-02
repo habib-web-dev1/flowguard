@@ -133,3 +133,9 @@
 - The in-app browser kept both tabs visible. A Vitest component test simulated visibility changes and confirmed no requests during 45 seconds hidden, immediate resume, timestamp updates and manual refresh.
 - Schema, access, Google, type and build checks passed. No database migration. Next is Day 21.
 - Commit `feat: refresh visible event feeds`
+
+### 2027-01-02 — Day 21
+- Added transaction tracing from project event history. Timelines use exact reference matching, ascending UTC timestamps and event ID tie-breakers. Entries include only names and times. The existing project/reference/time index supports this query.
+- Verified demo-101 isolation across two local D1 projects, chronological ordering, metadata exclusion, cursor boundaries and access controls. Component tests covered tracing beyond a name filter, returning to the filtered feed and polling.
+- Lint, schema, access, Google, feed, type checking, builds and Worker dry run passed. No migration or blockers. Next is Day 22.
+- Commit `feat: trace related events`

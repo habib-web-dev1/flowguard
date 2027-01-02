@@ -306,9 +306,9 @@ Daily log template
 
 ### Day 21 — Trace a transaction
 
-- [ ] Group events by project and reference ID. Show a time-ordered timeline with redacted details.
-- [ ] Use identical references in two projects and verify separation.
-- [ ] Push after verification. Suggested commit `feat: trace related events`
+- [x] Group events by project and reference ID. Show a time-ordered timeline with redacted details.
+- [x] Use identical references in two projects and verify separation.
+- [x] Push after verification. Suggested commit `feat: trace related events`
 
 ## Week 4 — Workflows and incidents
 

@@ -13,7 +13,7 @@ test('workspace access, key lifecycle and project-scoped event ingestion', async
   const env = { ...proxy.env, BETTER_AUTH_URL: origin }
   const ready = await app.request(origin + '/api/ready', {}, env)
   assert.equal(ready.status, 200)
-  assert.equal(ready.headers.get('X-FlowGuard-Schema'), '0006')
+  assert.equal(ready.headers.get('X-FlowGuard-Schema'), '0007')
   const sql = (query, ...args) => env.DB.prepare(query).bind(...args).run()
   async function register() {
     const response = await app.request(origin + '/api/auth/sign-up/email', {
@@ -80,6 +80,23 @@ test('workspace access, key lifecycle and project-scoped event ingestion', async
     assert.deepEqual(choices.map(w => w.id), [id, second].sort())
     assert.equal((await (await read(other)).json()).role, 'viewer')
     const target = projects + '/' + one.id
+    const draftPath = '/' + id + '/projects/' + one.id + '/rule-draft'
+    const draft = { triggerEvent: 'cart.paid', expectedEvent: 'order.sent', timeoutMinutes: 7, version: 0 }
+    await t.test('save and reopen a disabled workflow in its own project', async () => {
+      assert.equal((await read(null, draftPath)).status, 401)
+      assert.equal((await edit(other, target + '/rule-draft', draft)).status, 403)
+      assert.equal((await edit(other, another + '/' + one.id + '/rule-draft', draft)).status, 404)
+      assert.equal((await edit(owner, target + '/rule-draft', { ...draft, enabled: true })).status, 400)
+      assert.equal((await edit(owner, target + '/rule-draft', draft)).status, 200)
+      assert.equal((await edit(owner, target + '/rule-draft', draft)).status, 409)
+      assert.deepEqual(await (await read(owner, draftPath)).json(), { ...draft, projectName: 'One', version: 1 })
+      const saved = await env.DB.prepare('SELECT * FROM rules WHERE project_id=?').bind(one.id).first()
+      assert.equal(saved.created_by, owner.id)
+      assert.equal(saved.enabled, 0)
+      assert.equal(saved.timeout_seconds, 420)
+      assert.equal(saved.action, 'open_incident')
+      assert.equal((await (await read(owner, '/' + id + '/projects/' + two.id + '/rule-draft')).json()).version, 0)
+    })
     await t.test('transaction timeline isolates identical references and omits private details', async () => {
       const timeline = (project, query = 'referenceId=demo-101', user = other) =>
         read(user, '/' + id + '/projects/' + project.id + '/timeline?' + query)
@@ -273,10 +290,13 @@ test('workspace access, key lifecycle and project-scoped event ingestion', async
     const deniedEdit = () => edit(other, route, { name: 'Not allowed' })
     assert.equal((await deniedEdit()).status, 403)
     await sql("UPDATE memberships SET role = 'editor' WHERE user_id = ? AND workspace_id = ?", other.id, id)
+    assert.equal((await edit(other, target + '/rule-draft', { ...draft, version: 1, timeoutMinutes: 9 })).status, 200)
+    assert.equal((await (await read(owner, draftPath)).json()).timeoutMinutes, 9)
     assert.equal((await changeKey(other, 'rotate', 4)).status, 403)
     assert.equal((await edit(other, target, { name: 'Renamed' })).status, 200)
     assert.equal((await listProjects(owner)).find(p => p.id === one.id).name, 'Renamed')
     assert.equal((await post(owner, target + '/archive')).status, 200)
+    assert.equal((await read(owner, draftPath)).status, 404)
     assert.equal(await verify(lastKey), null)
     assert.equal((await read(owner, '/' + id + '/projects/' + one.id + '/events')).status, 404)
     assert.equal((await send(lastKey, fresh())).status, 401)
@@ -295,6 +315,7 @@ test('workspace access, key lifecycle and project-scoped event ingestion', async
     assert.equal((await read(owner)).status, 401)
     assert.equal((await edit(owner, route, change)).status, 401)
   } finally {
+    await sql('DELETE FROM rules WHERE project_id IN (SELECT id FROM projects WHERE workspace_id=?)', id)
     await sql('DELETE FROM workspaces WHERE id IN (?, ?)', id, second ?? '')
     await sql('DELETE FROM user WHERE id IN (?, ?)', owner.id, other.id)
   }

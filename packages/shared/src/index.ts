@@ -23,6 +23,13 @@ export const keyChange = z.strictObject({
 export type KeyChange = z.infer<typeof keyChange>
 export type KeyStatus = { active: boolean, version: number }
 const identifier = z.string().max(128).regex(/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/)
+export const draftInput = z.strictObject({
+  version: z.number().int().nonnegative(),
+  triggerEvent: identifier,
+  expectedEvent: identifier,
+  timeoutMinutes: z.number().int().min(1).max(1440),
+})
+export type RuleDraft = z.infer<typeof draftInput> & { projectName: string }
 export const eventInput = z.strictObject({
   eventId: identifier,
   name: identifier,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowRight, Boxes, ChevronRight, CircleUserRound, LayoutDashboard, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react'
 import type { WorkspaceAccess } from '@flowguard/shared'
 import { Button } from './components/ui/button'
@@ -16,7 +16,9 @@ const directory = new URLSearchParams(location.search).get('view') === 'workspac
 const settings = new URLSearchParams(location.search).get('view') === 'settings'
 const projects = new URLSearchParams(location.search).get('view') === 'projects'
 const historyId = projects && new URLSearchParams(location.search).get('project')
-const title = historyId ? 'Event history' : projects ? 'Projects' : settings ? 'Settings' : directory ? 'Workspaces' : 'Overview'
+const RuleEditor = lazy(() => import('./rule-editor'))
+const editorId = projects && new URLSearchParams(location.search).get('workflow')
+const title = editorId ? 'Rule editor' : historyId ? 'Event history' : projects ? 'Projects' : settings ? 'Settings' : directory ? 'Workspaces' : 'Overview'
 const requested = location.pathname.split('/')[2]
 const linkStyle = 'flex items-center gap-3 rounded-md px-3 py-3 font-medium hover:bg-muted aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary'
 
@@ -58,6 +60,9 @@ export function Dashboard({ dark, toggle }: { dark: boolean, toggle: () => void 
     if (!items) return <Card role="status" className="motion-safe:animate-pulse">Loading workspaces…</Card>
     if (settings) return <Settings workspace={selected} rename={name =>
       setItems(current => current?.map(w => w.id === selected?.id ? { ...w, name } : w))} />
+    if (editorId && selected) return <Suspense fallback={<p role="status">Loading editor…</p>}>
+      <RuleEditor workspaceId={selected.id} projectId={editorId} writable={selected.role !== 'viewer'} />
+    </Suspense>
     if (historyId && selected) return <EventHistory workspaceId={selected.id} projectId={historyId} />
     if (projects && (selected || !items.length)) return <Projects key={selected?.id} workspace={selected} />
     if (!items.length) return <Card role="status" className="py-12 text-center">

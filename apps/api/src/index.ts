@@ -1,6 +1,7 @@
 import { createAuth, googleCredentials, validCode, type Bindings } from './auth'
 import { generateKey, projectKeyDigest } from './keys'
-import { eventHistory, existingEvent, ingestEvent, ownerKeys } from '@flowguard/database'
+import { eventHistory, existingEvent, ingestEvent, ownerKeys, ruleDraft } from '@flowguard/database'
+import { draftInput, type RuleDraft } from '@flowguard/shared'
 import { eventInput, historyQuery, timelineQuery, keyChange, type EventInput, type HistoryPage, type TimelinePage } from '@flowguard/shared'
 import { accessibleWorkspaces, firstWorkspace, isDatabaseReady, renameWorkspace, updateDisplayName, workspaceProjects } from '@flowguard/database'
 import { bodyLimit } from 'hono/body-limit'
@@ -93,6 +94,26 @@ const canManage = createMiddleware<Api>(async (c, next) => {
   if (c.get('workspace').role === 'viewer') return c.json({ message: 'Read-only access' }, 403)
   await next()
 })
+const draftRoute = `${projects}/:id/rule-draft` as const
+app.get(draftRoute, async c => {
+  const row = await ruleDraft(c.env.DB, c.get('workspace').id, c.req.param('id'), c.get('userId')).read()
+  if (!row) return c.notFound()
+  return c.json({
+    projectName: row.projectName, version: row.version,
+    triggerEvent: row.triggerEvent ?? 'payment.success',
+    expectedEvent: row.expectedEvent ?? 'order.confirmed',
+    timeoutMinutes: row.timeoutMinutes ?? 5,
+  } satisfies RuleDraft)
+})
+app.patch(draftRoute, sameOrigin, canManage, limit, async c => {
+  const parsed = draftInput.safeParse(await c.req.json().catch(() => null))
+  if (!parsed.success) return c.json({ message: 'Invalid draft' }, 400)
+  const store = ruleDraft(c.env.DB, c.get('workspace').id, c.req.param('id'), c.get('userId'))
+  const saved = await store.save(parsed.data)
+  if (saved) return c.json(saved)
+  if (!await store.read()) return c.notFound()
+  return c.json({ message: 'Draft changed. Reload before saving.' }, 409)
+})
 app.get(projects, async c => {
   const store = workspaceProjects(c.env.DB, c.get('workspace').id, c.get('userId'))
   const rows = await store.list(c.req.query('after') ?? '')
@@ -177,7 +198,7 @@ app.get('/api/ready', async (c) => {
   c.header('Cache-Control', 'no-store')
   try {
     if (c.env?.DB && await isDatabaseReady(c.env.DB)) {
-      c.header('X-FlowGuard-Schema', '0006')
+      c.header('X-FlowGuard-Schema', '0007')
       return c.json({ status: 'ok' } satisfies HealthResponse)
     }
   } catch {

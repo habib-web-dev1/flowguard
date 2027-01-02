@@ -37,10 +37,36 @@ export function renameWorkspace(binding: D1Database, userId: string, id: string,
 export async function isDatabaseReady(binding: D1Database) {
   const db = connectDatabase(binding)
   const row = await db.get<{ ready: number }>(sql`
-    SELECT count(*) = 4 AS ready FROM sqlite_master
+    SELECT count(*) = 4 AND EXISTS (SELECT 1 FROM pragma_table_info('rules') WHERE name = 'created_by') AS ready FROM sqlite_master
     WHERE (type = 'table' AND name IN ('rules', 'pending_checks', 'incidents'))
        OR (type = 'index' AND name = 'pending_checks_due_idx')`)
   return row?.ready === 1
+}
+
+export function ruleDraft(binding: D1Database, workspaceId: string, projectId: string, actor: string) {
+  const db = connectDatabase(binding)
+  const scope = sql`p.id = ${projectId} AND p.workspace_id = ${workspaceId} AND p.archived_at IS NULL`
+  return {
+    read: () => db.get<{
+      projectName: string, version: number, triggerEvent: string | null,
+      expectedEvent: string | null, timeoutMinutes: number | null
+    }>(sql`
+      SELECT p.name AS projectName, coalesce(r.version, 0) AS version,
+        r.trigger_event AS triggerEvent, r.expected_event AS expectedEvent,
+        r.timeout_seconds / 60 AS timeoutMinutes
+      FROM projects p LEFT JOIN rules r ON r.project_id = p.id AND r.id = 'checkout'
+      WHERE ${scope} ORDER BY r.version DESC LIMIT 1`),
+    save: (draft: { version: number, triggerEvent: string, expectedEvent: string, timeoutMinutes: number }) =>
+      db.get<{ version: number }>(sql`
+        INSERT INTO rules (project_id, id, version, trigger_event, expected_event,
+                           timeout_seconds, enabled, action, created_at, created_by)
+        SELECT p.id, 'checkout', ${draft.version + 1}, ${draft.triggerEvent}, ${draft.expectedEvent},
+               ${draft.timeoutMinutes * 60}, 0, 'open_incident', ${Date.now()}, ${actor}
+        FROM projects p JOIN memberships m ON m.workspace_id = p.workspace_id
+        WHERE ${scope} AND m.user_id = ${actor} AND m.role IN ('owner', 'editor')
+          AND coalesce((SELECT max(version) FROM rules WHERE project_id = p.id AND id = 'checkout'), 0) = ${draft.version}
+        RETURNING version`),
+  }
 }
 export function firstWorkspace(binding: D1Database, userId: string) {
   const now = Date.now()

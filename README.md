@@ -41,7 +41,7 @@ The Worker uses the `DB` binding through Drizzle in `packages/database`. Wrangle
 
 Run `npm.cmd run preview` and open `/api/ready` on the printed local URL. The Vite-only development server has no D1 binding. For a direct local check, run `npx.cmd wrangler d1 execute DB --local --command "SELECT 1 AS ready"`.
 
-The [production readiness check](https://flowguard.md-ahsan-habib.workers.dev/api/ready) checks for the workflow tables and deadline index. It returns HTTP 200 with `X-FlowGuard-Schema: 0006` when these objects exist or 503 when unavailable. The separate `/api/health` route checks the Worker without querying D1.
+The [production readiness check](https://flowguard.md-ahsan-habib.workers.dev/api/ready) checks for the workflow tables, rule author column and deadline index. It returns HTTP 200 with `X-FlowGuard-Schema: 0007` when these objects exist or 503 when unavailable. The separate `/api/health` route checks the Worker without querying D1.
 
 ## Database migrations
 
@@ -133,3 +133,9 @@ Run `npm.cmd run test:feed` to verify polling, hidden-tab pause, resume and manu
 In **Projects → Event history**, choose **Trace transaction** on an event. The timeline shows events from the same project with that exact reference, including matches outside the current date and name filters. Events appear oldest first in UTC. Select **Show later events** for the next 25 entries or **Back to events** to return to the filtered feed.
 
 Timeline entries contain the event name and occurrence time only. Metadata stays out of the response. The pagination cursor includes the last event ID to break timestamp ties.
+
+## Checkout rule editor
+
+Open Projects and choose Rule editor for an active project. Tab through the trigger, wait time (1–1,440 whole minutes) and expected event. The diagram updates as you type. The default workflow waits five minutes after payment.success for order.confirmed and shows an incident if confirmation is missing.
+
+Owners and editors can press Enter to save. Reopen the editor to see the latest project draft. Viewers have read-only access. Drafts remain disabled and cannot open incidents. Migration 0007 records the author of each new draft while leaving older rows unchanged.

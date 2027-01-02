@@ -118,6 +118,10 @@ export function Projects({ workspace }: { workspace?: WorkspaceAccess }) {
           href={'/dashboard/' + encodeURIComponent(workspace!.id) + '?view=projects&project=' + encodeURIComponent(project.id)}>
           Event history
         </a>
+          <a className="py-3 text-sm font-semibold text-primary hover:underline"
+            href={'/dashboard/' + encodeURIComponent(workspace!.id) + '?view=projects&workflow=' + encodeURIComponent(project.id)}>
+            {writable ? 'Rule editor' : 'View workflow'}
+          </a>
         {writable && (archiving?.id === project.id
           ? <div className="w-full space-y-3">
               <p>Archive this project? Its record will be kept and hidden from active projects.</p>

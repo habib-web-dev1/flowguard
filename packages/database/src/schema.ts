@@ -129,6 +129,7 @@ export const rules = sqliteTable('rules', {
   timeoutSeconds: integer('timeout_seconds').notNull(),
   enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
   action: text('action', { enum: ['open_incident'] }).notNull().default('open_incident'),
+  createdBy: text('created_by'),
   createdAt: date('created_at').notNull(),
 }, t => [
   primaryKey({ columns: [t.projectId, t.id, t.version] }),

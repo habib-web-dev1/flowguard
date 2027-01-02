@@ -12,7 +12,6 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && npm run build --workspaces --if-present",
     "preview": "npm run build && wrangler dev --local",
-    "predeploy": "node packages/database/rollout.mjs",
     "deploy": "wrangler deploy",
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:backup": "wrangler d1 time-travel info DB",

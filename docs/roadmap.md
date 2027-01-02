@@ -320,9 +320,9 @@ Daily log template
 
 ### Day 23 — Build the rule editor
 
-- [ ] Use React Flow for a fixed trigger, wait, expected event and action sequence. Include a keyboard-friendly form.
-- [ ] Save and reopen a workflow.
-- [ ] Push after verification. Suggested commit `feat: add a visual rule editor`
+- [x] Use React Flow for a fixed trigger, wait, expected event and action sequence. Include a keyboard-friendly form.
+- [x] Save and reopen a workflow.
+- [x] Push after verification. Suggested commit `feat: add a visual rule editor`
 
 ### Day 24 — Validate rules
 

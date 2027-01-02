@@ -145,3 +145,9 @@
 - Rebuilt the schema in memory and migrated local D1. Verified uniqueness, project isolation, preserved trigger evidence and indexed deadline ordering. Lint, type checking, builds, schema, access, email, Google, feed and Worker dry run passed.
 - Deployed [aca71f2](https://github.com/habib-web-dev1/flowguard/commit/aca71f2) with a one-time D1 Time Travel bookmark and migration hook. Production readiness returned HTTP 200 with schema 0006 and Worker health passed. Removed the hook.
 - Roll back to Worker 77fb0da if needed and retain the additive tables and indexes. See README for database recovery. No blockers. Next is Day 23 rule editing.
+
+### 2027-01-02 — Day 23
+- Added the fixed React Flow checkout diagram and keyboard form. Owners and editors can save disabled drafts per project. Viewers can read them. Migration 0007 records the author of each save.
+- Verified Tab navigation, Enter to save and reopening the edited workflow locally. Access, stale save, schema, email, Google, feed, lint, typecheck, build and Worker dry run checks passed.
+- Deployed [0214183](https://github.com/habib-web-dev1/flowguard/commit/0214183) with a one-time D1 Time Travel bookmark and migration hook. Verified live readiness HTTP 200 with schema 0007, Worker health, editor assets and HTTP 401 for signed-out draft access. Removed the hook.
+- Roll back to Worker f0dc1b2 if needed and retain the nullable author column. See README for database recovery. No blockers. Next is Day 24 rule validation.

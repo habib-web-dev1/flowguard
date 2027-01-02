@@ -177,6 +177,7 @@ app.get('/api/ready', async (c) => {
   c.header('Cache-Control', 'no-store')
   try {
     if (c.env?.DB && await isDatabaseReady(c.env.DB)) {
+      c.header('X-FlowGuard-Schema', '0006')
       return c.json({ status: 'ok' } satisfies HealthResponse)
     }
   } catch {

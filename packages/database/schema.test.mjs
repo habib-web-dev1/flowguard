@@ -1,20 +1,24 @@
 import { URL } from 'node:url'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
 
-test('account and workspace constraints on an empty database', () => {
+function migratedDatabase() {
   const db = new DatabaseSync(':memory:')
+  db.exec('PRAGMA foreign_keys = ON')
+  const directory = new URL('./migrations/', import.meta.url)
+  for (const name of readdirSync(directory).filter(file => file.endsWith('.sql')).sort()) {
+    db.exec(readFileSync(new URL(name, directory), 'utf8'))
+  }
+  return db
+}
+
+test('account and workspace constraints on an empty database', () => {
+  const db = migratedDatabase()
   const run = sql => db.exec(sql)
   const scalar = sql => Object.values(db.prepare(sql).get())[0]
   const reject = sql => assert.throws(() => run(sql), /constraint|owner|membership/i)
-  run('PRAGMA foreign_keys = ON')
-  run(readFileSync(new URL('./migrations/0001_accounts_workspaces.sql', import.meta.url), 'utf8'))
-  run(readFileSync(new URL('./migrations/0002_projects.sql', import.meta.url), 'utf8'))
-  run(readFileSync(new URL('./migrations/0003_project_keys.sql', import.meta.url), 'utf8'))
-  run(readFileSync(new URL('./migrations/0004_events.sql', import.meta.url), 'utf8'))
-  run(readFileSync(new URL('./migrations/0005_event_history.sql', import.meta.url), 'utf8'))
   for (const [filter, index] of [['', 'events_project_time_idx'], ["AND reference_id='demo-101'", 'events_project_reference_time_idx']]) {
     const plan = db.prepare(`EXPLAIN QUERY PLAN SELECT event_id FROM events
       WHERE project_id='p' ${filter} ORDER BY occurred_at DESC, event_id DESC LIMIT 26`).all()
@@ -60,4 +64,51 @@ test('account and workspace constraints on an empty database', () => {
   }
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
   db.close()
+})
+
+test('workflow deadlines are indexed and only failed checks can have a single incident', t => {
+  const db = migratedDatabase()
+  t.after(() => db.close())
+  db.exec(`
+    INSERT INTO user(id,name,email,created_at,updated_at) VALUES ('a','A','a@example.invalid',1,1);
+    INSERT INTO workspaces VALUES ('w','Demo','a',1,1);
+    INSERT INTO projects VALUES ('p','w','Store',1,1,NULL), ('q','w','Other',1,1,NULL);
+    INSERT INTO events VALUES
+      ('p','pay','payment.success','demo-101',1000,1001,'{}'),
+      ('p','later','payment.success','demo-102',2000,2001,'{}'),
+      ('q','other','payment.success','demo-101',1000,1001,'{}');
+  `)
+  const rule = db.prepare(`INSERT INTO rules(project_id,id,version,trigger_event,expected_event,timeout_seconds,created_at)
+    VALUES (?, 'checkout', ?, 'payment.success', 'order.confirmed', 300, 1)`)
+  rule.run('p', 1)
+  assert.throws(() => rule.run('p', 1), /UNIQUE/)
+  rule.run('p', 2)
+  const check = db.prepare(`INSERT INTO pending_checks
+    (id,project_id,rule_id,rule_version,trigger_event_id,due_at,created_at)
+    VALUES (?,?,'checkout',?,?,?,1001)`)
+  assert.throws(() => check.run('bad', 'q', 1, 'other', 301000), /FOREIGN KEY/)
+  assert.throws(() => check.run('bad', 'p', 1, 'other', 301000), /FOREIGN KEY/)
+  rule.run('q', 1)
+  check.run('a', 'p', 1, 'pay', 301000)
+  check.run('b', 'p', 2, 'later', 302000)
+  check.run('c', 'q', 1, 'other', 301000)
+  assert.throws(() => check.run('repeat', 'p', 2, 'pay', 301000), /UNIQUE/)
+  const due = "SELECT id FROM pending_checks WHERE status='pending' AND due_at<=? ORDER BY due_at,id LIMIT 10"
+  const plan = db.prepare('EXPLAIN QUERY PLAN ' + due).all(301000)
+  assert.ok(plan.some(row => row.detail.includes('pending_checks_due_idx')))
+  assert.ok(!plan.some(row => row.detail.includes('TEMP B-TREE')))
+  assert.deepEqual(db.prepare(due).all(301000).map(row => row.id), ['a', 'c'])
+  const incident = db.prepare('INSERT INTO incidents(id,project_id,check_id,opened_at) VALUES (?,?,?,301001)')
+  assert.throws(() => incident.run('early', 'p', 'a'), /FOREIGN KEY/)
+  db.exec("UPDATE pending_checks SET status='matched' WHERE id='c'")
+  assert.throws(() => incident.run('matched', 'q', 'c'), /FOREIGN KEY/)
+  db.exec("UPDATE pending_checks SET status='failed' WHERE id='a'")
+  assert.throws(() => incident.run('wrong', 'q', 'a'), /FOREIGN KEY/)
+  incident.run('first', 'p', 'a')
+  assert.throws(() => incident.run('second', 'p', 'a'), /UNIQUE constraint failed: incidents.check_id/)
+  assert.equal(db.prepare('SELECT count(*) AS n FROM incidents').get().n, 1)
+  assert.throws(() => db.exec("UPDATE pending_checks SET status='matched' WHERE id='a'"), /FOREIGN KEY/)
+  assert.throws(() => db.exec("DELETE FROM events WHERE event_id='pay'"), /FOREIGN KEY/)
+  assert.deepEqual(db.prepare(due).all(302000).map(row => row.id), ['b'])
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
 })

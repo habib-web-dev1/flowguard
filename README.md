@@ -41,9 +41,11 @@ The Worker uses the `DB` binding through Drizzle in `packages/database`. Wrangle
 
 Run `npm.cmd run preview` and open `/api/ready` on the printed local URL. The Vite-only development server has no D1 binding. For a direct local check, run `npx.cmd wrangler d1 execute DB --local --command "SELECT 1 AS ready"`.
 
-The [production readiness check](https://flowguard.md-ahsan-habib.workers.dev/api/ready) performs a read-only query. It returns HTTP 200 when successful or 503 when unavailable. The separate `/api/health` route checks the Worker without querying D1.
+The [production readiness check](https://flowguard.md-ahsan-habib.workers.dev/api/ready) checks for the workflow tables and deadline index. It returns HTTP 200 with `X-FlowGuard-Schema: 0006` when these objects exist or 503 when unavailable. The separate `/api/health` route checks the Worker without querying D1.
 
 ## Database migrations
+
+Migration 0006 adds project-scoped rule versions, pending checks and incidents. Rule timeouts use seconds. Deadlines and creation times use Unix milliseconds. The trigger event supplies the reference ID. A rule and trigger event can produce one check per project, even across rule versions. A failed check can have at most one incident. A partial index covers pending rows ordered by deadline and check ID.
 
 Run `npm.cmd run db:local` after installing dependencies. To rebuild from scratch without touching development data, run `npm.cmd run db:local -- --persist-to .wrangler/fresh-check` with an unused directory. Run `npm.cmd test` on Node 24+ to check constraints in memory.
 

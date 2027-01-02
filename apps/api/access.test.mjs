@@ -11,6 +11,9 @@ test('workspace access, key lifecycle and project-scoped event ingestion', async
   t.after(() => proxy.dispose())
   const origin = 'http://localhost:8787'
   const env = { ...proxy.env, BETTER_AUTH_URL: origin }
+  const ready = await app.request(origin + '/api/ready', {}, env)
+  assert.equal(ready.status, 200)
+  assert.equal(ready.headers.get('X-FlowGuard-Schema'), '0006')
   const sql = (query, ...args) => env.DB.prepare(query).bind(...args).run()
   async function register() {
     const response = await app.request(origin + '/api/auth/sign-up/email', {

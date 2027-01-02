@@ -1,5 +1,5 @@
 import { desc, sql } from 'drizzle-orm'
-import { check, index, integer, primaryKey, sqliteTable, text, unique, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { check, foreignKey, index, integer, primaryKey, sqliteTable, text, unique, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 const date = (name: string) => integer(name, { mode: 'timestamp_ms' })
 const timestamps = () => ({
@@ -118,4 +118,56 @@ export const events = sqliteTable('events', {
   primaryKey({ columns: [t.projectId, t.eventId] }),
   index('events_project_time_idx').on(t.projectId, desc(t.occurredAt), desc(t.eventId)),
   index('events_project_reference_time_idx').on(t.projectId, t.referenceId, desc(t.occurredAt), desc(t.eventId)),
+])
+
+export const rules = sqliteTable('rules', {
+  projectId: text('project_id').notNull().references(() => projects.id),
+  id: text('id').notNull(),
+  version: integer('version').notNull().default(1),
+  triggerEvent: text('trigger_event').notNull(),
+  expectedEvent: text('expected_event').notNull(),
+  timeoutSeconds: integer('timeout_seconds').notNull(),
+  enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+  action: text('action', { enum: ['open_incident'] }).notNull().default('open_incident'),
+  createdAt: date('created_at').notNull(),
+}, t => [
+  primaryKey({ columns: [t.projectId, t.id, t.version] }),
+  check('rule_version', sql`${t.version} > 0`),
+  check('rule_trigger', sql`length(trim(${t.triggerEvent})) > 0`),
+  check('rule_expected', sql`length(trim(${t.expectedEvent})) > 0`),
+  check('rule_timeout', sql`${t.timeoutSeconds} > 0`),
+  check('rule_enabled', sql`${t.enabled} in (0, 1)`),
+  check('rule_action', sql`${t.action} = 'open_incident'`),
+])
+
+export const pendingChecks = sqliteTable('pending_checks', {
+  id: text('id').primaryKey(),
+  projectId: text('project_id').notNull(),
+  ruleId: text('rule_id').notNull(),
+  ruleVersion: integer('rule_version').notNull(),
+  triggerEventId: text('trigger_event_id').notNull(),
+  dueAt: date('due_at').notNull(),
+  status: text('status', { enum: ['pending', 'matched', 'failed'] }).notNull().default('pending'),
+  createdAt: date('created_at').notNull(),
+}, t => [
+  foreignKey({ columns: [t.projectId, t.ruleId, t.ruleVersion], foreignColumns: [rules.projectId, rules.id, rules.version] }),
+  foreignKey({ columns: [t.projectId, t.triggerEventId], foreignColumns: [events.projectId, events.eventId] }),
+  unique().on(t.projectId, t.ruleId, t.triggerEventId),
+  unique().on(t.projectId, t.id, t.status),
+  check('check_status', sql`${t.status} in ('pending', 'matched', 'failed')`),
+  index('pending_checks_due_idx').on(t.dueAt, t.id).where(sql`${t.status} = 'pending'`),
+  index('pending_checks_trigger_idx').on(t.projectId, t.triggerEventId),
+])
+
+export const incidents = sqliteTable('incidents', {
+  id: text('id').primaryKey(),
+  projectId: text('project_id').notNull(),
+  checkId: text('check_id').notNull().unique(),
+  checkStatus: text('check_status', { enum: ['failed'] }).notNull().default('failed'),
+  openedAt: date('opened_at').notNull(),
+}, t => [
+  check('incident_failure', sql`${t.checkStatus} = 'failed'`),
+  foreignKey({ columns: [t.projectId, t.checkId, t.checkStatus],
+    foreignColumns: [pendingChecks.projectId, pendingChecks.id, pendingChecks.status] }),
+  index('incidents_project_idx').on(t.projectId, t.openedAt),
 ])

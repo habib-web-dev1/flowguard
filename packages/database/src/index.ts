@@ -36,7 +36,10 @@ export function renameWorkspace(binding: D1Database, userId: string, id: string,
 
 export async function isDatabaseReady(binding: D1Database) {
   const db = connectDatabase(binding)
-  const row = await db.get<{ ready: number }>(sql`SELECT 1 AS ready`)
+  const row = await db.get<{ ready: number }>(sql`
+    SELECT count(*) = 4 AS ready FROM sqlite_master
+    WHERE (type = 'table' AND name IN ('rules', 'pending_checks', 'incidents'))
+       OR (type = 'index' AND name = 'pending_checks_due_idx')`)
   return row?.ready === 1
 }
 export function firstWorkspace(binding: D1Database, userId: string) {

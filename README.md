@@ -119,3 +119,9 @@ Metadata field order and equivalent timezone offsets do not affect matching. Omi
 Open **Projects** and choose **Event history** for an active project. Search by part of an event name, ignoring case, or enter an exact reference ID. Both date boundaries include the full UTC day. Results show the event name, occurrence time, reference and event ID. Metadata stays out of the response.
 
 The authenticated dashboard uses `GET /api/workspaces/{workspaceId}/projects/{projectId}/events` with optional `from`, `to` (YYYY-MM-DD), `name`, `referenceId` and `cursor` parameters. Pages contain up to 25 events, newest first, with descending event ID as the tie-breaker. Pass the returned `next` value as the next cursor with the same filters. A null cursor marks the end.
+
+## Event feed refresh
+
+Event history refreshes the current page every 15 seconds while the tab is visible. Switching back to the tab triggers a fresh request. Use **Refresh** to fetch sooner without changing filters or pagination. The UTC timestamp shows the last successful fetch for the current view. New events appear on the first page when they match the filters and sort ahead of the current results.
+
+Run `npm.cmd run test:feed` to verify polling, hidden-tab pause, resume and manual refresh with simulated browser visibility.

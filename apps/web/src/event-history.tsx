@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import type { HistoryPage } from '@flowguard/shared'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, RefreshCw } from 'lucide-react'
 import { Button } from './components/ui/button'
 import { Card } from './components/ui/card'
 import { Input } from './components/ui/input'
@@ -9,9 +10,13 @@ function utc(time: number) {
   return new Date(time).toISOString().replace('T', ' ').replace('Z', '')
 }
 
+function subscribeVisibility(change: () => void) {
+  document.addEventListener('visibilitychange', change)
+  return () => document.removeEventListener('visibilitychange', change)
+}
+
 export function EventHistory({ workspaceId, projectId }: { workspaceId: string, projectId: string }) {
-  const [page, setPage] = useState<HistoryPage>()
-  const [error, setError] = useState('')
+  const visible = useSyncExternalStore(subscribeVisibility, () => !document.hidden)
   const [filters, setFilters] = useState('')
   const [cursors, setCursors] = useState<string[]>([])
   const [invalid, setInvalid] = useState(false)
@@ -19,30 +24,30 @@ export function EventHistory({ workspaceId, projectId }: { workspaceId: string, 
   const workspace = encodeURIComponent(workspaceId)
   const base = '/api/workspaces/' + workspace + '/projects/' + encodeURIComponent(projectId) + '/events'
 
-  useEffect(() => {
-    const controller = new AbortController()
-    async function load() {
-      setError('')
-      setPage(undefined)
+  const cursor = cursors.at(-1)
+  const { data: page, error, dataUpdatedAt, isFetching, refetch } = useQuery({
+    queryKey: ['event-history', workspaceId, projectId, filters, cursor],
+    enabled: visible,
+    refetchInterval: visible ? 15000 : false,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false,
+    retry: false,
+    gcTime: 0,
+    queryFn: async ({ signal }): Promise<HistoryPage> => {
       const query = new URLSearchParams(filters)
-      const cursor = cursors.at(-1)
       if (cursor) query.set('cursor', cursor)
-      const response = await fetch(base + '?' + query, { signal: controller.signal, cache: 'no-store' })
-      if (response.status === 401) return location.replace('/account')
-      if (response.status === 404) return setError('Project unavailable. Check your workspace access.')
-      if (response.status === 400) return setError('Check the date range and reference ID.')
-      if (!response.ok) throw new Error()
-      const data: HistoryPage = await response.json()
-      if (!controller.signal.aborted) setPage(data)
-    }
-    void load().catch(() => {
-      if (!controller.signal.aborted) setError('Unable to load events. Try applying the filters again.')
-    })
-    return () => controller.abort()
-  }, [base, filters, cursors])
+      const response = await fetch(base + '?' + query, { signal, cache: 'no-store' })
+      if (response.status === 401) location.replace('/account')
+      if (response.status === 404) throw new Error('Project unavailable. Check your workspace access.')
+      if (response.status === 400) throw new Error('Check the date range and reference ID.')
+      if (!response.ok) throw new Error('Unable to load events. Try refreshing.')
+      return response.json()
+    },
+  })
 
   function apply(query: string) {
     setInvalid(false)
+    if (query === filters && !cursor && visible) void refetch({ cancelRefetch: false })
     setFilters(query)
     setCursors([])
   }
@@ -75,8 +80,20 @@ export function EventHistory({ workspaceId, projectId }: { workspaceId: string, 
         </div>
       </form>
     </Card>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="text-sm text-muted-foreground">
+        <p>{visible ? 'Auto-refresh every 15 seconds' : 'Auto-refresh paused'}</p>
+        {dataUpdatedAt > 0 && <p>Last refreshed <time dateTime={new Date(dataUpdatedAt).toISOString()}>
+          {utc(dataUpdatedAt).slice(0, 19)} UTC
+        </time></p>}
+      </div>
+      <Button variant="outline" disabled={!visible || isFetching} onClick={() => void refetch()}>
+        <RefreshCw size={16} className={isFetching ? 'motion-safe:animate-spin' : ''} />
+        {isFetching ? 'Refreshing…' : 'Refresh'}
+      </Button>
+    </div>
     <div ref={results} tabIndex={-1} className="scroll-mt-4">
-    {error ? <Card role="alert">{error}</Card> : !page ? <Card role="status">Loading events…</Card> :
+    {error ? <Card role="alert">{error.message}</Card> : !page ? <Card role="status">Loading events…</Card> :
       <Card className="space-y-4">
         <h2 className="wrap-anywhere">{page.project.name}</h2>
         <p role="status" className="text-sm text-muted-foreground">

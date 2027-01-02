@@ -2,6 +2,7 @@ import { Account } from './account'
 import { Dashboard } from './dashboard'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { HealthResponse } from '@flowguard/shared'
 
 import './index.css'
@@ -129,4 +130,7 @@ function App() {
   return <Page dark={dark} toggle={toggle} />
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+const queryClient = new QueryClient()
+createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={queryClient}><App /></QueryClientProvider>,
+)

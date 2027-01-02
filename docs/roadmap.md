@@ -300,9 +300,9 @@ Daily log template
 
 ### Day 20 — Refresh the feed
 
-- [ ] Use TanStack Query polling while visible, pause in hidden tabs and offer manual refresh. Show the last refresh time.
-- [ ] Send an event from a second tab and measure the delay.
-- [ ] Push after verification. Suggested commit `feat: refresh visible event feeds`
+- [x] Use TanStack Query polling while visible, pause in hidden tabs and offer manual refresh. Show the last refresh time.
+- [x] Send an event from a second tab and measure the delay.
+- [x] Push after verification. Suggested commit `feat: refresh visible event feeds`
 
 ### Day 21 — Trace a transaction
 

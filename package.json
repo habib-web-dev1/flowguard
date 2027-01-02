@@ -20,6 +20,7 @@
     "auth:local": "node apps/api/setup-local.mjs",
     "test:auth": "node --test apps/api/auth.test.mjs",
     "test:access": "npm run build -w @flowguard/api && node --test apps/api/access.test.mjs",
+    "test:feed": "vitest run apps/web/src/event-history.test.tsx",
     "test:google": "npm run build -w @flowguard/api && node --test apps/api/google.test.mjs"
   },
   "devDependencies": {

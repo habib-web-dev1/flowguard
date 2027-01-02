@@ -126,3 +126,10 @@
 - Verified both migration 0005 indexes with query plans. Seeded 53 local D1 events and confirmed 51 in-range events across pages of 25, 25 and 1, including 50 equal timestamps. Tested exact page boundaries, invalid filters and access restrictions.
 - Lint, schema, access, email, Google, type checking, builds and Wrangler dry run passed. Released [1b21231](https://github.com/habib-web-dev1/flowguard/commit/1b21231) with the backup-first index rollout. Verified the live bundle, signed-out rejection, health and readiness. Removed the temporary hook.
 - For rollback, restore Worker 37ce7c8 and retain the compatible indexes. See README for D1 recovery. No blockers. Next is Day 20.
+
+### 2027-01-02 — Day 20
+- Added TanStack Query polling every 15 seconds for visible event history, refresh on return, a manual refresh button and the last successful UTC refresh time. The query includes workspace, project, filters and cursor.
+- A second tab sent a synthetic event through the local API to D1. It appeared automatically in 14.9 seconds. A second event appeared in 0.5 seconds with manual refresh. These are single local observations.
+- The in-app browser kept both tabs visible. A Vitest component test simulated visibility changes and confirmed no requests during 45 seconds hidden, immediate resume, timestamp updates and manual refresh.
+- Schema, access, Google, type and build checks passed. No database migration. Next is Day 21.
+- Commit `feat: refresh visible event feeds`

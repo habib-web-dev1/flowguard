@@ -139,3 +139,9 @@
 - Verified demo-101 isolation across two local D1 projects, chronological ordering, metadata exclusion, cursor boundaries and access controls. Component tests covered tracing beyond a name filter, returning to the filtered feed and polling.
 - Lint, schema, access, Google, feed, type checking, builds and Worker dry run passed. No migration or blockers. Next is Day 22.
 - Commit `feat: trace related events`
+
+### 2027-01-02 — Day 22
+- Added versioned rules, project-scoped checks and incidents in migration 0006. Pending rows have a partial deadline index. Foreign keys restrict incidents to failed checks and a unique check ID prevents duplicates.
+- Rebuilt the schema in memory and migrated local D1. Verified uniqueness, project isolation, preserved trigger evidence and indexed deadline ordering. Lint, type checking, builds, schema, access, email, Google, feed and Worker dry run passed.
+- Deployed [aca71f2](https://github.com/habib-web-dev1/flowguard/commit/aca71f2) with a one-time D1 Time Travel bookmark and migration hook. Production readiness returned HTTP 200 with schema 0006 and Worker health passed. Removed the hook.
+- Roll back to Worker 77fb0da if needed and retain the additive tables and indexes. See README for database recovery. No blockers. Next is Day 23 rule editing.

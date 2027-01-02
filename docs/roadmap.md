@@ -314,9 +314,9 @@ Daily log template
 
 ### Day 22 — Model rules
 
-- [ ] Add rules, pending checks and incidents. Index due times and enforce one incident per failed check.
-- [ ] Run migrations and verify uniqueness constraints.
-- [ ] Push after verification. Suggested commit `feat: store workflow rules and deadlines`
+- [x] Add rules, pending checks and incidents. Index due times and enforce one incident per failed check.
+- [x] Run migrations and verify uniqueness constraints.
+- [x] Push after verification. Suggested commit `feat: store workflow rules and deadlines`
 
 ### Day 23 — Build the rule editor
 
